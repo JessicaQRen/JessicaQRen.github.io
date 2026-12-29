@@ -66,8 +66,8 @@ TV: Stranger Things S5; Veronica Mars S1; Veronica Mars S2
 // Titles in a red box. Put "; " between them, and leave off (again).
 // List a show once for all of its seasons (Shameless) or by season (Shameless S1).
 const RECOMMENDED = `
-X-Men: First Class; Beautiful Boy; Cunk on Cinema; The Perks of Being a Wallflower; Inside;
-The Great Beanie Baby Bubble; Cunk on Earth; Bad Blood; The Drama; The Greatest Showman; Spider-Man 2;
-Flash Boys; Obsession; Young Sherlock; Matilda; Bowling Alone; Cunk on Life; The Holdovers;
-Easy A; Club Kid; Tony; You Can See Everything; Nimrods; Project Hail Mary; The Social Network
+Beautiful Boy; Cunk on Cinema; The Perks of Being a Wallflower; Inside; The Great Beanie Baby Bubble;
+Cunk on Earth; Bad Blood; The Drama; The Greatest Showman; Spider-Man 2; Flash Boys; Obsession;
+Young Sherlock; Matilda; Bowling Alone; Cunk on Life; The Holdovers; Easy A; Club Kid; Tony;
+You Can See Everything; Nimrods; Project Hail Mary; The Social Network
 `;
