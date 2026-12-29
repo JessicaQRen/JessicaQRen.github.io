@@ -12,6 +12,6 @@ const CONTACT = {
 // Where the Guestbook and the visit counts are kept: the project ID and web API key from Firebase.
 // Both are meant to be public, because firestore.rules decides what visitors can do.
 const GUESTBOOK = {
-  projectId: '',
-  apiKey: '',
+  projectId: 'jessica-website-2026',
+  apiKey: 'AIzaSyDQEruOCkpMvFsNU77_YUp_468U0i3Wzak',
 };
