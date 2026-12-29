@@ -1,0 +1,228 @@
+/* ---------- Guestbook ----------
+   An old homepage in the site's dark blue, dark red and dark yellow, with white and tints of the blue.
+   The form and the entries are matching panels: a red heading over rows that alternate white and light
+   blue. Buttons are yellow. */
+
+body.starry {
+  color: #fff;
+  background:
+    radial-gradient(circle, #fff 1px, transparent 1.6px) 12px 20px / 97px 89px,
+    radial-gradient(circle, var(--yellow) 1.4px, transparent 2px) 60px 90px / 173px 151px,
+    radial-gradient(circle, rgb(255 255 255 / 0.5) 1px, transparent 1.6px) 40px 8px / 61px 71px,
+    var(--deep);
+}
+.starry .top {
+  background: var(--deep);
+}
+.starry .top a:hover,
+.starry .top a[aria-current] {
+  text-decoration-color: var(--yellow);
+}
+.starry .page {
+  padding-top: 0;
+}
+[data-page='guestbook'] .page {
+  padding-top: 0;
+}
+[data-page='guestbook'] h1 {
+  margin-bottom: 16px;
+  font-size: clamp(56px, 8vw, 84px);
+  line-height: 1;
+  text-align: center;
+  color: var(--yellow);
+  text-shadow:
+    3px 3px 0 var(--blue),
+    6px 6px 0 var(--red);
+}
+/* Squares of red, yellow and blue. "round" fits a whole number of them across any width. */
+.squares {
+  height: 18px;
+  border-block: 2px solid #fff;
+  background: linear-gradient(90deg, var(--red) 33.33%, var(--yellow) 33.33% 66.67%, var(--blue) 66.67%) 0 0 /
+    42px 100% round;
+}
+.guestbook {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 14px 18px;
+  align-items: start;
+  margin-top: 18px;
+  line-height: 1.4;
+}
+#guest-form {
+  grid-row: 1 / 3;
+}
+.panel {
+  position: relative;
+  border: 3px outset #e9e9e9;
+  background: #fff;
+  color: var(--blue);
+}
+.panel h2 {
+  padding: 5px 12px;
+  background: var(--red);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+/* The rows, in both panels */
+#guest-form > div,
+#guest-entries li {
+  padding: 7px 12px 8px;
+}
+#guest-form > div:nth-of-type(even),
+#guest-entries li:nth-child(even) {
+  background: color-mix(in srgb, var(--blue) 10%, #fff);
+}
+#guest-form label,
+#guest-entries b {
+  color: var(--red);
+  font-weight: 700;
+}
+#guest-form input,
+#guest-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 4px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--blue);
+  border-radius: 0;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+#guest-form textarea {
+  resize: vertical;
+}
+#guest-form input[type='file'] {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+}
+/* Every button */
+.guestbook .box,
+#guest-form input::file-selector-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--blue);
+  background: var(--yellow);
+  color: var(--blue);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#guest-form input::file-selector-button {
+  margin-right: 10px;
+}
+.guestbook .box:hover,
+#guest-form input::file-selector-button:hover {
+  background: #fff;
+}
+.guestbook .box:disabled {
+  opacity: 0.6;
+}
+.guestbook .box[aria-current] {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+}
+#guest-form .send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.send p {
+  font-size: 16px;
+}
+#guest-form-note {
+  flex: 0 0 100%;
+  font-weight: 700;
+}
+#guest-form-note:not(:empty) {
+  padding-top: 6px;
+}
+#guest-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+}
+.plain-button {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+/* Kept off the screen: only programs fill it in */
+#guest-form .trap {
+  position: absolute;
+  left: -9999px;
+}
+/* One entry: name and message, then the date at the right, then any picture */
+#guest-entries {
+  list-style: none;
+}
+#guest-entries li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+#guest-entries p {
+  flex: 999 1 300px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#guest-entries b {
+  margin-right: 4px;
+}
+#guest-entries time,
+#guest-entries li > .plain-button {
+  flex: none;
+  align-self: flex-start;
+  font-size: 16px;
+  line-height: 24px;
+}
+#guest-entries .thumbnail {
+  flex: 0 0 100%;
+  padding: 5px 0 3px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.thumbnail img {
+  display: block;
+  max-width: 150px;
+  max-height: 100px;
+  border: 1px solid var(--blue);
+  cursor: zoom-in;
+}
+#guest-list-note:not(:empty) {
+  padding: 7px 12px 8px;
+}
+#guest-pages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+@media (max-width: 760px) {
+  .guestbook {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  #guest-form {
+    grid-row: auto;
+  }
+}

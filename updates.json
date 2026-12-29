@@ -1,0 +1,15 @@
+{
+  "spotify": {
+    "on": false
+  },
+  "tracker": {
+    "on": false,
+    "seen": []
+  },
+  "letterboxd": {
+    "on": false,
+    "user": "jessicaqren",
+    "since": "",
+    "seen": []
+  }
+}

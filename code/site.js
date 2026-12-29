@@ -1,0 +1,326 @@
+// Fills the pages from the content folder, and shows the page named in the address (#art, #dreamai2, ...).
+// The Guestbook, the puzzles and the large projects have their own files.
+{
+  const find = (selector) => document.querySelector(selector);
+  const findAll = (selector) => [...document.querySelectorAll(selector)];
+  const SAFE = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+  const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => SAFE[c]);
+  const lines = (text) => text.trim().split('\n').filter(Boolean);
+
+  // [words](#page) or [words](https://...) becomes a link.
+  const withLinks = (text) =>
+    escapeHtml(text).replace(/\[([^\]]+)\]\((#[\w-]+|https:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>');
+
+  // One paragraph per line; lines that start with "- " become a list, and "# " starts a heading.
+  const paragraphs = (text) =>
+    lines(text)
+      .map((line) => {
+        if (line.startsWith('- ')) return `<li>${withLinks(line.slice(2))}</li>`;
+        if (line.startsWith('# ')) return `<h2>${withLinks(line.slice(2))}</h2>`;
+        return `<p>${withLinks(line)}</p>`;
+      })
+      .join('')
+      .replace(/(<li>.*?<\/li>)(?!<li>)/g, '<ul>$1</ul>');
+
+  // ---------- Résumé ----------
+  const emailAddress = CONTACT.email.replace(' [at] ', '@').replaceAll(' [dot] ', '.');
+
+  const resumeBody = (text) => {
+    let html = '';
+    let inList = false;
+    for (const line of lines(text)) {
+      const isBullet = line.startsWith('- ');
+      if (isBullet !== inList) {
+        html += isBullet ? '<ul>' : '</ul>';
+        inList = isBullet;
+      }
+      if (isBullet) {
+        html += `<li>${escapeHtml(line.slice(2))}</li>`;
+      } else if (line.startsWith('## ')) {
+        const [title, dates] = line.slice(3).split(' | ');
+        html += `<div class="dated-row"><h4>${escapeHtml(title)}</h4><span>${escapeHtml(dates)}</span></div>`;
+      } else if (line.startsWith('# ')) {
+        html += `<h3>${escapeHtml(line.slice(2))}</h3>`;
+      } else {
+        html += `<p>${escapeHtml(line)}</p>`;
+      }
+    }
+    return html;
+  };
+
+  find('#resume').innerHTML = `
+    <header>
+      <h2>${escapeHtml(RESUME.name)}</h2>
+    </header>
+    ${resumeBody(RESUME.text)}`;
+
+  // Select the résumé to enlarge it; select it again or press Escape to close it.
+  const sheet = find('#sheet');
+  const isLarge = () => sheet.classList.contains('big');
+  const enlarge = (on) => {
+    sheet.classList.toggle('big', on);
+    sheet.title = on ? 'Select to close' : 'Select to enlarge';
+    sheet.scrollTop = 0;
+  };
+  sheet.addEventListener('click', (event) => {
+    const isReading = event.target.closest('a') || String(getSelection());
+    if (!isReading && (innerWidth > 700 || isLarge())) enlarge(!isLarge());
+  });
+  addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') enlarge(false);
+    if (event.key === 'Enter' && event.target === sheet) enlarge(!isLarge());
+  });
+
+  // ---------- Lists ----------
+  const link = (item) => `<a href="#${item.id}">${escapeHtml(item.title)}</a>`;
+  const listItem = (item) =>
+    `<div><h2>${link(item)}</h2>${item.date ? `<span class="meta">${escapeHtml(item.date)}</span>` : ''}${item.line ? `<p>${escapeHtml(item.line)}</p>` : ''}</div>`;
+
+  for (const section of ['research', 'projects']) {
+    const projects = PROJECTS.filter((project) => project.section === section);
+    find(`[data-links-to="${section}"]`).innerHTML = projects.map((p) => `<li>${link(p)}</li>`).join('');
+    find(`[data-list="${section}"]`).innerHTML = projects.map(listItem).join('');
+  }
+
+  // ---------- Art ----------
+  const caption = (work) =>
+    `<b>${escapeHtml(work.title)}</b>, ${escapeHtml(work.medium)}, ${escapeHtml(work.year)}`;
+  const works = ART.filter((work) => !work.hidden);
+  const figure = (work, i) =>
+    `<figure><button type="button" data-work="${i}" aria-label="Enlarge ${escapeHtml(work.title)}"><img src="${escapeHtml(work.file)}" alt="${escapeHtml(work.alt)}" loading="lazy"></button><figcaption>${caption(work)}</figcaption></figure>`;
+  const figures = works.map(figure);
+  // The first three works share a block, and the rest hang in four columns, both laid out in art.css.
+  const columns = [[], [], [], []];
+  for (const [i, work] of works.entries()) {
+    if (i < 3) continue;
+    const shortest = columns.reduce((a, b) => (b.length < a.length ? b : a));
+    (columns[work.column - 1] || shortest).push(figures[i]);
+  }
+  find('#works').innerHTML = figures.length
+    ? `<div class="lead">${figures.slice(0, 3).join('')}</div>
+       <div class="wall">${columns.map((column) => `<div>${column.join('')}</div>`).join('')}</div>`
+    : '<p>Nothing here yet.</p>';
+  // Each picture keeps its own proportions.
+  for (const image of findAll('#works img')) {
+    const fit = () =>
+      image.closest('figure').style.setProperty('--ratio', image.naturalWidth / image.naturalHeight);
+    if (image.naturalWidth) fit();
+    else image.addEventListener('load', fit);
+  }
+  // Select a picture to enlarge it. Select it again or press Escape to close it; the arrow keys change it.
+  const viewer = find('#work-viewer');
+  let shown = 0;
+  const showWork = (i) => {
+    shown = (i + works.length) % works.length;
+    const work = works[shown];
+    viewer.innerHTML = `<img src="${escapeHtml(work.file)}" alt="${escapeHtml(work.alt)}"><p>${caption(work)}</p>`;
+  };
+  find('#works').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-work]');
+    if (!button) return;
+    showWork(Number(button.dataset.work));
+    viewer.showModal();
+  });
+  viewer.addEventListener('click', () => viewer.close());
+  viewer.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowRight') showWork(shown + 1);
+    if (event.key === 'ArrowLeft') showWork(shown - 1);
+  });
+
+  find('#posts').innerHTML = THOUGHTS.map(listItem).join('') || '<p>Nothing here yet.</p>';
+
+  // ---------- Now ----------
+  for (const place of findAll('[data-now-date]')) place.textContent = NOW.date;
+  for (const part of NOW.text.trim().split(/^# /m).filter(Boolean)) {
+    const [heading, ...rest] = lines(part);
+    if (!rest.length) continue;
+    find('#now-text').innerHTML +=
+      `<div><dt>${escapeHtml(heading)}</dt><dd>${paragraphs(rest.join('\n'))}</dd></div>`;
+  }
+
+  // Now links open a pop-up over the current page. Escape or a click outside closes it.
+  const popup = find('#now-popup');
+  const isOutside = (event) => {
+    const box = popup.getBoundingClientRect();
+    return (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    );
+  };
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('a[href="#now"]')) {
+      event.preventDefault();
+      popup.showModal();
+    } else if (event.target === popup && isOutside(event)) {
+      popup.close();
+    }
+  });
+
+  // ---------- Media consumed ----------
+  const withoutSeason = (title) => title.replace(/ S[\d.]+$/, '');
+  const coverFile = (title) => COVERS[title] || COVERS[withoutSeason(title)];
+  const recommended = new Set(RECOMMENDED.split(';').map((title) => title.trim()));
+  const isRecommended = (title) => recommended.has(title) || recommended.has(withoutSeason(title));
+  const mediaItem = (entry, label) => {
+    const [, title, note] = entry.match(/^(.*?)(?: \((again|unfinished)\))?$/);
+    const file = coverFile(title);
+    // Bold for reconsumed, italics for unfinished
+    const tag = { again: 'strong', unfinished: 'em' }[note];
+    // (book) and (movie) only tell the covers apart, so they are not shown
+    const shown = escapeHtml(title.replace(/ \((book|movie)\)$/, '').replaceAll("'", '’'));
+    const name = tag ? `<${tag}>${shown}</${tag}>` : shown;
+    const cover = file
+      ? `<img src="${escapeHtml(file)}" alt="" loading="lazy"><span>${name}</span>`
+      : `<div class="missing"><b>Missing poster</b><span>${name}</span></div>`;
+    const box = isRecommended(title) ? 'item recommended' : 'item';
+    return `<li><b class="kind">${label}</b><div class="${box}">${cover}</div></li>`;
+  };
+  const counted = { Books: new Set(), Films: new Set(), TV: new Set() };
+  let months = '';
+  for (const month of MEDIA.trim().split(/^# /m).filter(Boolean)) {
+    const [name, ...rows] = lines(month);
+    let items = '';
+    for (const row of rows) {
+      const kind = row.slice(0, row.indexOf(': '));
+      const titles = row.slice(kind.length + 2);
+      for (const title of titles.split('; '))
+        counted[kind]?.add(title.replace(/ \((again|unfinished)\)$/, ''));
+      // Books, films and TV follow each other on the same line, and the first of each kind is labeled
+      items += titles
+        .split('; ')
+        .map((entry, i) => mediaItem(entry, i ? '' : kind))
+        .join('');
+    }
+    months += `<div class="month"><h2>${escapeHtml(name)}</h2><ul class="covers">${items}</ul></div>`;
+  }
+  find('#months').innerHTML = months;
+  // Every item is as tall as the one with the longest title, so all rows match
+  const fitItems = () => {
+    const heights = findAll('.covers .item').map(
+      (item) => item.querySelector('span').getBoundingClientRect().bottom - item.getBoundingClientRect().top,
+    );
+    find('#months').style.setProperty('--item-height', `${Math.ceil(Math.max(0, ...heights)) + 3}px`);
+  };
+  new ResizeObserver(fitItems).observe(find('#months'));
+  find('#media-count').textContent =
+    `${counted.Books.size} books, ${counted.Films.size} films, and ${counted.TV.size} TV shows or seasons, through ${MEDIA_THROUGH}. I recommend the ones in a red box. Bold means reconsumed, and italics mean unfinished (as of now).`;
+
+  // ---------- Contact links ----------
+  for (const list of findAll('[data-reach]')) {
+    list.innerHTML = `
+      <li><a href="${CONTACT.linkedin}" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="${CONTACT.github}" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="${CONTACT.letterboxd}" target="_blank" rel="noopener">Letterboxd</a></li>
+      <li><a href="${CONTACT.instagram}" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="mailto:${emailAddress}" target="_blank" rel="noopener">Email</a></li>`;
+  }
+
+  // ---------- Pages ----------
+  const TITLES = {
+    research: 'Research',
+    projects: 'Projects',
+    personal: 'Personal',
+    art: 'Art',
+    thoughts: 'Thoughts',
+    media: 'Media consumed',
+    ppp: 'PPP (Password Protected Puzzles)',
+    guestbook: 'Guestbook',
+    hours: 'A year, hour by hour',
+    'mostly-movies': 'Mostly movies',
+  };
+  // Links that open the hour project at one of its parts
+  const PARTS = findAll('.part-links a').map((a) => a.hash.slice(1));
+
+  const address = () => location.hash.slice(1);
+
+  // squares.js also calls this once everything has its final height.
+  window.scrollToPart = () => {
+    if (PARTS.includes(address())) document.getElementById('s-' + address()).scrollIntoView();
+  };
+
+  const posterImage = ({ small, large, alt }) =>
+    `<img class="poster" src="${escapeHtml(large)}" srcset="${escapeHtml(small)} 2600w, ${escapeHtml(large)} 5200w" sizes="94vw" width="5200" height="3467" alt="${escapeHtml(alt)}">`;
+
+  const showProject = (project) => {
+    find('#project').innerHTML = `
+      <div class="project-header"><div class="w">
+        <div>
+          <p class="meta">${escapeHtml(project.date)}</p>
+          <h1 tabindex="-1"${project.title.length > 45 ? ' class="long"' : ''}>${escapeHtml(project.title)}</h1>
+          <p>${escapeHtml(project.line)}</p>
+          ${project.link ? `<p class="paper"><a href="${escapeHtml(project.link.url)}" target="_blank" rel="noopener">${escapeHtml(project.link.text)}</a></p>` : ''}
+        </div>
+        ${project.art ? `<img class="art" src="${escapeHtml(project.art)}" alt="">` : ''}
+      </div></div>
+      ${project.poster ? posterImage(project.poster) : ''}
+      ${project.text ? `<div class="w text">${paragraphs(project.text)}</div>` : ''}`;
+  };
+
+  const showThought = (thought) => {
+    find('#post').innerHTML =
+      `<h1 tabindex="-1">${escapeHtml(thought.title)}</h1>${thought.date ? `<p class="meta">${escapeHtml(thought.date)}</p>` : ''}${paragraphs(thought.text)}`;
+  };
+
+  const showPage = (isFirst) => {
+    const name = address();
+    const isPart = PARTS.includes(name);
+    const project = PROJECTS.find((p) => p.id === name && (p.text || p.poster));
+    const thought = THOUGHTS.find((t) => t.id === name);
+
+    let page = 'home';
+    let tab = '';
+    if (isPart) page = 'hours';
+    else if (TITLES[name]) page = name;
+    if (project) {
+      page = 'project';
+      tab = project.section;
+      showProject(project);
+    } else if (thought) {
+      page = 'post';
+      tab = 'personal';
+      showThought(thought);
+    } else if (['research', 'projects'].includes(page)) {
+      tab = page;
+    } else if (['hours', 'mostly-movies'].includes(page)) {
+      tab = 'projects';
+    } else if (page !== 'home') {
+      tab = 'personal';
+    }
+
+    enlarge(false);
+    popup.close();
+    viewer.close();
+    if (name === 'now') popup.showModal();
+    find('#slot').innerHTML =
+      page === 'mostly-movies'
+        ? '<iframe id="frame" title="Mostly movies" src="projects/movies/movies.html"></iframe>'
+        : '';
+    for (const section of findAll('[data-page]')) section.hidden = section.dataset.page !== page;
+    document.body.classList.toggle('night', page === 'hours');
+    document.body.classList.toggle('starry', page === 'guestbook');
+    for (const bar of findAll('.top, .foot')) bar.hidden = page === 'home';
+    measureHeader();
+    for (const a of findAll('.top nav a')) {
+      if (a.hash === '#' + tab) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    }
+    const title = (project || thought)?.title || TITLES[page];
+    document.title = title ? `${title} | Jessica Q. Ren` : 'Jessica Q. Ren';
+
+    if (isPart) {
+      scrollToPart();
+    } else if (!isFirst) {
+      scrollTo(0, 0);
+      find(`[data-page="${page}"] h1`)?.focus({ preventScroll: true });
+    }
+  };
+  // The pinned header's height, for everything that sticks below it
+  const header = find('.top');
+  const measureHeader = () => document.documentElement.style.setProperty('--top', header.offsetHeight + 'px');
+  new ResizeObserver(measureHeader).observe(header);
+
+  addEventListener('hashchange', () => showPage(false));
+  showPage(true);
+}

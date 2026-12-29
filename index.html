@@ -1,0 +1,526 @@
+<!doctype html>
+<!--
+Every page of the site except Mostly movies. README.md says where to change what.
+The words, lists, and pictures come from the content folder. Written out here: the front page's sentence and
+sections, the Guestbook's form, the Now pop-up's note, and all the text of "A year, hour by hour".
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Jessica Q. Ren</title>
+    <meta
+      name="description"
+      content="Personal website of Jessica Q. Ren, a mechanical engineering student: résumé, research, a project on a year of logged hours, film ratings, art, thoughts, media consumed, logic puzzles, and a guestbook where visitors leave a name with a message or picture."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Tinos:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="code/site.css" />
+    <link rel="stylesheet" href="code/front-page.css" />
+    <link rel="stylesheet" href="code/art.css" />
+    <link rel="stylesheet" href="code/media.css" />
+    <link rel="stylesheet" href="code/guestbook.css" />
+    <link rel="stylesheet" href="code/puzzles.css" />
+    <link rel="stylesheet" href="projects/hours/hours.css" />
+  </head>
+  <body>
+    <header class="w top">
+      <a href="#home">Jessica Q. Ren</a>
+      <nav aria-label="Main">
+        <a href="#research">Research</a><a href="#projects">Projects</a><a href="#personal">Personal</a
+        ><a href="#now">Now</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Front page -->
+      <section data-page="home">
+        <div class="front">
+          <div class="front-words">
+            <h1 tabindex="-1" data-shadow="Jessica Q. Ren">Jessica Q. Ren</h1>
+            <div class="intro-row">
+              <p>I’m a first-year in mechanical engineering at Cornell University.</p>
+              <a class="btn" href="#now">Now</a>
+            </div>
+            <nav class="section-links" aria-label="Sections">
+              <section>
+                <h2><a href="#research">Research</a></h2>
+                <ul data-links-to="research"></ul>
+              </section>
+              <section>
+                <h2><a href="#projects">Projects</a></h2>
+                <ul data-links-to="projects"></ul>
+              </section>
+              <section>
+                <h2><a href="#personal">Personal</a></h2>
+                <ul>
+                  <li><a href="#guestbook">Guestbook</a></li>
+                  <li><a href="#thoughts">Thoughts</a></li>
+                  <li><a href="#media">Media consumed</a></li>
+                  <li><a href="#ppp">PPP (Password Protected Puzzles)</a></li>
+                </ul>
+              </section>
+            </nav>
+            <div class="contact-row">
+              <ul class="contact-links" data-reach></ul>
+              <p class="places">Roosevelt Island, NY; Ithaca, NY; Winter Garden, FL</p>
+            </div>
+          </div>
+          <div class="sheet" id="sheet" tabindex="0" title="Select to enlarge">
+            <article class="resume-text" id="resume" aria-label="Résumé"></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section pages -->
+      <section data-page="research" hidden>
+        <div class="col page">
+          <h1 tabindex="-1">Research</h1>
+          <div class="list" data-list="research"></div>
+        </div>
+      </section>
+
+      <section data-page="projects" hidden>
+        <div class="col page">
+          <h1 tabindex="-1">Projects</h1>
+          <div class="list" data-list="projects"></div>
+        </div>
+      </section>
+
+      <section data-page="personal" hidden>
+        <div class="col page">
+          <h1 tabindex="-1">Personal</h1>
+          <nav class="list" aria-label="Personal sections">
+            <div>
+              <h2><a href="#guestbook">Guestbook</a></h2>
+            </div>
+            <div>
+              <h2><a href="#thoughts">Thoughts</a></h2>
+            </div>
+            <div>
+              <h2><a href="#media">Media consumed</a></h2>
+            </div>
+            <div>
+              <h2><a href="#ppp">PPP (Password Protected Puzzles)</a></h2>
+            </div>
+          </nav>
+        </div>
+      </section>
+
+      <section data-page="art" hidden>
+        <div class="col page">
+          <p class="up"><a href="#thoughts">Thoughts</a></p>
+          <h1 tabindex="-1">Art</h1>
+          <div class="works" id="works"></div>
+        </div>
+      </section>
+
+      <section data-page="thoughts" hidden>
+        <div class="col page">
+          <h1 tabindex="-1">Thoughts</h1>
+          <div class="list" id="posts"></div>
+          <div class="list">
+            <div>
+              <h2><a href="#art">Art</a></h2>
+            </div>
+          </div>
+          <p class="list-end">No other thoughts.</p>
+        </div>
+      </section>
+
+      <section data-page="media" hidden>
+        <div class="col page">
+          <h1 tabindex="-1">Media consumed</h1>
+          <p id="media-count" style="margin-bottom: 26px"></p>
+          <div id="months"></div>
+        </div>
+      </section>
+
+      <section data-page="guestbook" hidden>
+        <div class="col page">
+          <h1 tabindex="-1">Guestbook</h1>
+          <div class="squares"></div>
+          <div class="guestbook">
+            <form class="panel" id="guest-form" novalidate>
+              <h2>Sign</h2>
+              <div>
+                <label for="guest-name">Name</label>
+                <input id="guest-name" maxlength="60" autocomplete="name" />
+              </div>
+              <div>
+                <label for="guest-message">Message</label>
+                <textarea id="guest-message" rows="5" maxlength="1000"></textarea>
+              </div>
+              <div>
+                <label for="guest-image">Image</label>
+                <input id="guest-image" type="file" accept="image/*" />
+                <div id="guest-preview" hidden>
+                  <img src="data:," alt="The image you chose" />
+                  <button type="button" class="plain-button" id="guest-image-remove">Remove image</button>
+                </div>
+              </div>
+              <div class="send">
+                <p>Your entry is public.</p>
+                <button class="box" id="guest-sign">Sign</button>
+                <p id="guest-form-note" role="status"></p>
+              </div>
+              <div class="trap" aria-hidden="true">
+                <label for="guest-website">Leave this empty</label>
+                <input id="guest-website" tabindex="-1" autocomplete="off" />
+              </div>
+            </form>
+            <section class="panel" aria-labelledby="guest-heading">
+              <h2 id="guest-heading">Entries</h2>
+              <ul id="guest-entries"></ul>
+              <p id="guest-list-note" role="status"></p>
+            </section>
+            <nav id="guest-pages" aria-label="Pages of entries"></nav>
+          </div>
+        </div>
+        <dialog class="viewer" id="guest-viewer" aria-label="Enlarged picture" tabindex="-1"></dialog>
+      </section>
+
+      <!-- Puzzles -->
+      <section data-page="ppp" hidden><div id="ppp"></div></section>
+
+      <!-- A year, hour by hour -->
+      <section data-page="hours" hidden>
+        <div class="page intro">
+          <h1 tabindex="-1">A year, hour by hour</h1>
+          <p>I logged what I did in every hour of 2026.</p>
+        </div>
+        <nav class="part-links" aria-label="Parts of this project">
+          <div>
+            <a href="#the-log">The log</a><a href="#story-year">The year</a
+            ><a href="#activities">Week by week</a><a href="#average-day">High school to college</a
+            ><a href="#sleep">Sleep</a><a href="#relationships">Connections</a
+            ><a href="#dictionary" hidden>Words</a><a href="#a-year-ago">A year ago</a>
+          </div>
+        </nav>
+
+        <div class="part" id="s-the-log">
+          <div class="side">
+            <h2>How I kept it</h2>
+            <p>
+              There are 8,687 hours, and each got one category, by its purpose. I also wrote a short note each
+              day.
+            </p>
+          </div>
+          <div class="shown">
+            <dl class="category-list" data-sorted></dl>
+            <p style="margin-top: 20px">
+              An hour can hold several things. If I ate with friends while studying, only one of the three was
+              recorded. I chose which, and some of those choices are probably inconsistent.
+            </p>
+            <p>
+              Below, high school means January 5 to March 18, and college means August 24 to December 7. All
+              hours are in Eastern Time. The website and presentation are inspired by
+              <a href="https://pudding.cool" target="_blank" rel="noopener">pudding.cool</a>.
+            </p>
+          </div>
+        </div>
+
+        <div id="year-squares">
+          <div class="stage">
+            <canvas
+              id="year-canvas"
+              role="img"
+              aria-label="Squares standing for logged hours, rearranged to match the text beside them"
+            ></canvas>
+          </div>
+          <div class="steps" id="s-story-year">
+            <div class="step">
+              <h2>This is one hour</h2>
+              <p>00:00 to 01:00 on January 1. I was doing academic activities.</p>
+              <p class="small">Scroll.</p>
+            </div>
+            <div class="step">
+              <h2>This is one day</h2>
+              <p>
+                I stayed up until 02:00, slept until 07:00, and napped at 13:00. I did academic activities for
+                most of the day.
+              </p>
+            </div>
+            <div class="step">
+              <h2>One week</h2>
+              <p>Each row is a day. School started again on Monday, January 5.</p>
+            </div>
+            <div class="step">
+              <h2>And the whole year</h2>
+              <p>Now each day is a column with 00:00 at the top.</p>
+              <ul class="key" data-key></ul>
+              <p class="small">
+                I made two trips to Asia, both of which were logged on New York time, so some daytime hours
+                there appear as night. Due to daylight saving time, 02:00 on March 8 is missing.
+              </p>
+            </div>
+            <div class="step">
+              <h2>Mostly, I slept</h2>
+              <p class="big" id="sleep-hours"></p>
+              <p>
+                hours of sleep, which is <b id="sleep-share"></b>% of the log. Hobbies / leisure is second, at
+                <b id="leisure-hours"></b> hours, and academic activities third, at
+                <b id="academic-hours"></b>.
+              </p>
+            </div>
+            <div class="step">
+              <h2>The average day</h2>
+              <p>
+                Now each column is an hour of the day, and its height is all 362 days. The most predictable
+                hour is 05:00, when I was asleep on <b id="asleep-at-5"></b>% of them. The least is
+                <b id="least-predictable-hour"></b>, when no single activity takes more than
+                <b id="least-predictable-share"></b>% of days.
+              </p>
+            </div>
+            <div class="step">
+              <h2>College let me sleep past 07:00</h2>
+              <p class="big">
+                <span id="asleep-at-7-high-school"></span>% to <span id="asleep-at-7-college"></span>%
+              </p>
+              <p>
+                That is how often I was asleep at 07:00 on a weekday, in high school and then in my first fall
+                at college. The increase is 67 points, with a 95% interval of 51 to 82.
+              </p>
+              <p>School at 09:00 went the other way, from 72% of weekdays to none.</p>
+            </div>
+            <div class="step">
+              <h2>Studying peaks on the day of the exam</h2>
+              <p>
+                Here are the three days on each side of ten exams, lined up. The bright parts are schoolwork
+                and academic activities, added together.
+              </p>
+              <p class="big" id="schoolwork-exam-day"></p>
+              <p>
+                of schoolwork and academic activities on exam day,
+                <span id="schoolwork-day-before"></span> the day before, and
+                <span id="schoolwork-3-days-before"></span> three days before. The three days after average
+                <span id="schoolwork-days-after"></span>.
+              </p>
+              <p class="small">
+                Three of these are finals. They fell within four days, so some days count more than once.
+              </p>
+            </div>
+            <div class="step">
+              <h2>I write more on days with friends</h2>
+              <p>
+                These are all 362 days, one block each, in four groups by hours with friends. The higher the
+                block, the longer that day’s note. Yellow lines are the averages.
+              </p>
+              <p class="big">
+                <span id="friends-short-notes"></span> to <span id="friends-long-notes"></span>
+              </p>
+              <p>
+                words in the average note, from days with no friend hours to days with seven or more. Each
+                hour with friends goes with about <span id="ye3"></span> more words (rank correlation 0.32).
+              </p>
+              <p class="small">
+                Zero hours is skewed by travel: 27 of those 183 days were on the two trips to Asia, when my
+                notes were longer. Without them, the average is 15 words.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="part" id="s-activities">
+          <div class="side">
+            <h2>Week by week</h2>
+            <p>
+              Average hours a day in each week. Select an activity to see its stripes. Schoolwork disappears
+              for 121 days, from March 18 to July 16, while academic activities averaged nearly five hours a
+              day in May.
+            </p>
+          </div>
+          <div class="shown">
+            <div class="activity-buttons" id="activity-buttons" role="group" aria-label="Activity"></div>
+            <div class="sub">
+              <h2 id="stripes-heading"></h2>
+              <p id="stripes-note"></p>
+              <div
+                class="activity-stripes"
+                id="stripes"
+                role="img"
+                aria-label="Stripes from January to December"
+              ></div>
+              <div class="stripes-months" id="stripes-months" aria-hidden="true"></div>
+            </div>
+            <p style="margin-top: 20px">
+              The stripe design is by Ed Hawkins, who made it for temperature records.
+            </p>
+          </div>
+        </div>
+
+        <div class="part" id="s-average-day">
+          <div class="side">
+            <h2>From high school to college</h2>
+            <p>The average day, for one part of the year at a time. Select an hour to see what is in it.</p>
+            <div class="button-set" id="day-periods" role="group" aria-label="Part of the year"></div>
+            <div class="button-set" id="day-types" role="group" aria-label="Days of the week"></div>
+          </div>
+          <div class="shown">
+            <div class="day-chart" id="day-chart" role="group" aria-label="Share of days at each hour"></div>
+            <div class="ticks" aria-hidden="true">
+              <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span>
+            </div>
+            <ul class="key" data-key></ul>
+            <h3 id="day-heading" aria-live="polite"></h3>
+            <div id="day-bars"></div>
+            <div class="button-set"><button type="button" id="whole-day">Show the whole day</button></div>
+            <div data-links="college"></div>
+          </div>
+        </div>
+
+        <div class="part" id="s-sleep">
+          <div class="side">
+            <h2>Sleep</h2>
+          </div>
+          <div class="shown">
+            <div id="sleep-box">
+              <ul class="key">
+                <li><i style="background: #ffd23f"></i>Asleep in daylight</li>
+                <li><i style="background: #828282"></i>Asleep in the dark</li>
+                <li><i style="background: #5d5638"></i>Daylight, awake</li>
+                <li><i style="background: #071133; outline: 1px solid #7b8cc0"></i>Dark, awake</li>
+              </ul>
+              <svg
+                id="sleep-chart"
+                role="img"
+                aria-label="Every day of the year from left to right and 00:00 to 24:00 from top to bottom, with sleep in daylight in yellow. There is more yellow from late August on."
+              ></svg>
+              <label for="sleep-cutoff"
+                >If I were never asleep after <span id="sleep-cutoff-label"></span></label
+              ><input id="sleep-cutoff" type="range" min="6" max="13" value="9" />
+              <p id="sleep-result" aria-live="polite"></p>
+              <p style="margin-top: 12px; max-width: none">
+                Top to bottom is 00:00 to 24:00 in Eastern Time. Daylight is calculated from location. The
+                slider uses local time.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="part" id="s-relationships">
+          <div class="side">
+            <h2>What goes with what</h2>
+            <p>
+              I compared every activity with every other. Bars to the left mean that more of one goes with
+              less of the other. Bars to the right mean that they rise together. Faded bars are too small to
+              count as a link. The strongest pair is schoolwork and academic activities, at −0.35.
+            </p>
+            <p>
+              These use the 327 days outside the two trips. A day has 24 hours, which pushes most pairs
+              slightly negative.
+            </p>
+            <div class="button-set" id="pair-buttons" role="group" aria-label="Activity"></div>
+          </div>
+          <div class="shown">
+            <div id="pair-bars" aria-live="polite"></div>
+            <h3>Some other observations</h3>
+            <div data-links="other"></div>
+          </div>
+        </div>
+
+        <!-- Words is hidden. To show it again, remove "hidden" here and from its link in the bar above. -->
+        <div class="part" id="s-dictionary" hidden>
+          <div class="side">
+            <h2>In my own words</h2>
+            <p>These are the words in my daily notes. Bars count the days a word was used.</p>
+          </div>
+          <div class="shown">
+            <h3>Words I used most</h3>
+            <p style="margin-top: 6px">
+              Twenty words, leaving out people’s names, grammar words, and very plain ones such as “went,”
+              “day,” and “time.” Select one to see its months.
+            </p>
+            <div class="common-words">
+              <div id="common-word-buttons"></div>
+              <figure id="common-word-months" aria-live="polite" class="wdm"></figure>
+            </div>
+            <h3>Fourteen words, defined</h3>
+            <p style="margin-top: 6px">Quotes are as typed.</p>
+            <div
+              class="button-set"
+              id="word-order"
+              role="group"
+              aria-label="Order"
+              style="margin-bottom: 26px"
+            >
+              <button type="button" data-s="peak" aria-pressed="true">By peak month</button
+              ><button type="button" data-s="most" aria-pressed="false">Most used</button
+              ><button type="button" data-s="az" aria-pressed="false">A to Z</button>
+            </div>
+            <div id="words"></div>
+          </div>
+        </div>
+
+        <div class="part last-part" id="s-a-year-ago">
+          <div class="side">
+            <h2>This hour, a year ago</h2>
+            <p id="year-ago-note"></p>
+          </div>
+          <div class="shown">
+            <div class="year-ago" aria-live="polite" style="margin-top: 14px">
+              <p id="year-ago-when"></p>
+              <p id="year-ago-what"></p>
+            </div>
+            <p id="year-ago-most" style="margin-top: 20px"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- One thought, one project, Mostly movies -->
+      <section data-page="post" hidden>
+        <div class="col page">
+          <p class="up"><a href="#thoughts">Thoughts</a></p>
+          <div id="post"></div>
+        </div>
+      </section>
+
+      <section data-page="project" hidden>
+        <div id="project"></div>
+      </section>
+
+      <section data-page="mostly-movies" hidden>
+        <div id="slot"></div>
+      </section>
+    </main>
+
+    <!-- An artwork, enlarged -->
+    <dialog class="viewer" id="work-viewer" aria-label="Enlarged artwork" tabindex="-1"></dialog>
+
+    <!-- Now pop-up -->
+    <dialog id="now-popup" aria-labelledby="now-title">
+      <h2 id="now-title" tabindex="-1" autofocus>Now</h2>
+      <p class="note">
+        <span class="meta" data-now-date></span> (a semi-current update, inspired by
+        <a href="https://nownownow.com/about" target="_blank" rel="noopener">nownownow.com</a>)
+      </p>
+      <dl id="now-text"></dl>
+    </dialog>
+
+    <footer class="foot">
+      <div class="w">
+        <div><ul class="contact-links" data-reach></ul></div>
+      </div>
+    </footer>
+
+    <!-- Words, lists, and settings -->
+    <script src="content/now.js"></script>
+    <script src="content/media.js"></script>
+    <script src="content/covers.js"></script>
+    <script src="content/thoughts.js"></script>
+    <script src="content/resume.js"></script>
+    <script src="content/projects.js"></script>
+    <script src="content/art.js"></script>
+    <script src="content/settings.js"></script>
+    <!-- How it works -->
+    <script src="code/site.js"></script>
+    <script src="projects/hours/hours-data.js"></script>
+    <script src="projects/hours/hours.js"></script>
+    <script src="projects/hours/squares.js"></script>
+    <script src="code/puzzles.js"></script>
+    <script src="code/guestbook.js"></script>
+    <script src="code/visits.js"></script>
+  </body>
+</html>

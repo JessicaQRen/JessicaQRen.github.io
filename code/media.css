@@ -1,0 +1,68 @@
+/* Media consumed */
+
+.month {
+  border-top: var(--rule) solid var(--blue);
+  padding: 16px 0 34px;
+}
+.month h2 {
+  font-size: 26px;
+}
+/* Six to a row, and four on a phone. Every row and column is the same size */
+.covers {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0 clamp(6px, 1.1vw, 14px);
+}
+.covers li {
+  padding-top: 18px;
+  font-size: clamp(12px, 1.3vw, 16px);
+  line-height: 1.2;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.covers .item {
+  min-height: var(--item-height, 0);
+}
+.covers .item span {
+  display: block;
+}
+/* Recommended: a solid box behind the cover and title, reaching a little into the gaps */
+.covers .recommended {
+  --edge: clamp(2.5px, 0.45vw, 6px);
+  background: var(--red);
+  box-shadow: 0 0 0 var(--edge) var(--red);
+  color: #fff;
+}
+/* The label's space is kept on every item, labeled or not */
+.covers .kind {
+  display: block;
+  height: 35px;
+  font-size: 18px;
+  line-height: 27px;
+}
+.covers img,
+.covers .missing {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+}
+.covers img {
+  display: block;
+  object-fit: cover;
+  margin-bottom: 8px;
+}
+/* A title that isn't in content/covers.js yet */
+.covers .missing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: clamp(5px, 0.8vw, 10px);
+  color: var(--red);
+  border: 2px dashed var(--red);
+}
+@media (max-width: 600px) {
+  .covers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

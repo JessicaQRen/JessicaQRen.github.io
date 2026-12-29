@@ -1,0 +1,15 @@
+# Opens every outside link once a week.
+name: Check links
+on:
+  schedule:
+    - cron: '41 9 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: node scripts/check.mjs --links

@@ -1,0 +1,636 @@
+/* ---------- A year, hour by hour ----------
+   One look for the whole page, taken from the moving squares: a dark blue ground, the ten category colors
+   (in hours-data.js), yellow for the figure or choice that matters, and gray for anything else.
+   Every part has its words on the left and its chart on the right. */
+
+body.night {
+  --blue: #f3f6ff;
+  --red: #ffd23f;
+  --yellow: #ffd23f;
+  --paper: #0c1b4a;
+  --deep: #0c1b4a;
+  --panel: #15296b;
+  --line: #3b5199;
+  --quiet: #7b8cc0;
+  --soft: #b7c5ea;
+  --edge: max(16px, 3vw);
+  color-scheme: dark;
+}
+.night .intro,
+.part-links div {
+  max-width: none;
+  padding-inline: var(--edge);
+}
+.night .foot {
+  background: #071133;
+}
+.night .foot .contact-links a:hover {
+  color: var(--deep);
+}
+.night .intro h1 {
+  margin-bottom: 18px;
+}
+.night .lede {
+  max-width: 60ch;
+}
+
+/* Layout */
+.part-links {
+  position: sticky;
+  top: var(--top, 0px);
+  z-index: 5;
+  background: var(--panel);
+}
+.part-links div {
+  display: flex;
+  gap: 0 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.part-links a {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.part-links a:hover,
+.part-links .on {
+  text-decoration: underline;
+  text-decoration-thickness: 4px;
+  text-decoration-color: var(--yellow);
+}
+.part,
+#year-squares {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.part {
+  gap: 26px 0;
+  padding: clamp(52px, 7vw, 100px) var(--edge) 0;
+  scroll-margin-top: 0;
+}
+.last-part {
+  padding-bottom: clamp(60px, 8vw, 110px);
+}
+.part h2,
+#year-squares h2 {
+  margin-bottom: 14px;
+  text-wrap: balance;
+}
+.part h3,
+.part .sub h2 {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 46px 0 10px;
+}
+.shown > h3:first-child {
+  margin-top: 0;
+}
+.part p,
+#year-squares p {
+  max-width: 66ch;
+}
+.side p + p {
+  margin-top: 12px;
+}
+#year-squares p {
+  margin: 0 0 14px;
+}
+#year-squares .small {
+  font-size: 16px;
+  color: var(--soft);
+}
+#year-squares {
+  margin-top: clamp(52px, 7vw, 100px);
+  scroll-margin-top: 46px;
+}
+#year-squares .stage {
+  position: sticky;
+  top: calc(var(--top, 0px) + 46px);
+  height: 52vh;
+  background: var(--paper);
+  z-index: 2;
+  padding: 12px var(--edge) 0;
+}
+#year-squares canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#year-squares .steps {
+  padding: 0 var(--edge);
+}
+#year-squares .step {
+  min-height: 78vh;
+  padding: 28px 0;
+}
+@media (min-width: 900px) {
+  .part,
+  #year-squares {
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    column-gap: clamp(28px, 4vw, 64px);
+  }
+  #year-squares {
+    padding-inline: var(--edge);
+  }
+  .side {
+    position: sticky;
+    top: calc(var(--top, 0px) + 78px);
+    align-self: start;
+  }
+  #year-squares .stage {
+    grid-column: 2;
+    grid-row: 1;
+    height: calc(100vh - 46px - var(--top, 0px));
+    padding: 24px 0 12px;
+  }
+  #year-squares .steps {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 0;
+  }
+  #year-squares .step {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+/* Figures, buttons and keys */
+#year-squares .big,
+.part .finding-number {
+  font-size: clamp(36px, 4.6vw, 58px);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--yellow);
+}
+#year-squares .big {
+  margin: 0;
+}
+.part .finding-number {
+  font-size: clamp(30px, 3.4vw, 42px);
+}
+.part .meta {
+  font-size: 18px;
+  line-height: 1.35;
+  margin-top: 6px;
+}
+/* Buttons in a set are all one size */
+.button-set {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  margin-top: 16px;
+  max-width: 420px;
+}
+/* Both rows of buttons in High school to college have the same four columns, so every button is one size */
+#day-periods,
+#day-types {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+#day-periods button,
+#day-types button {
+  padding-inline: 0;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+@media (max-width: 480px) {
+  #day-periods,
+  #day-types {
+    gap: 4px;
+  }
+  #day-periods button,
+  #day-types button {
+    font-size: 13px;
+  }
+}
+#pair-buttons {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.button-set:has(> :only-child) {
+  grid-template-columns: max-content;
+}
+.button-set button,
+.activity-buttons button {
+  font: inherit;
+  color: var(--blue);
+  background: var(--panel);
+  border: 2px solid var(--line);
+  min-height: 44px;
+  padding: 6px 14px;
+}
+.button-set button {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  padding-inline: 6px;
+}
+.button-set button:hover,
+.activity-buttons button:hover {
+  border-color: var(--yellow);
+}
+.button-set [aria-pressed='true'] {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--deep);
+}
+.night input[type='range'] {
+  display: block;
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--yellow);
+}
+.key {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 12px 0;
+  font-size: 16px;
+}
+.key i,
+.night .category-list i {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 8px;
+  vertical-align: -1px;
+}
+.night .category-list {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  margin: 0 0 26px;
+}
+.night .category-list dt {
+  font-weight: 700;
+}
+.night .category-list > * {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 560px) {
+  .night .category-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .night .category-list dt {
+    padding-bottom: 0;
+    border: 0;
+  }
+  .night .category-list dd {
+    margin: 0;
+  }
+}
+.shown > .category-list + p + p {
+  margin-top: 12px;
+}
+
+/* Bars with a name and a number */
+.bar,
+.pair-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 84px;
+  gap: 4px 14px;
+  align-items: center;
+  padding: 5px 0;
+  line-height: 1.3;
+}
+.bar i,
+.pair-bar i {
+  display: block;
+  position: relative;
+  height: 20px;
+}
+.bar b {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--quiet);
+}
+.bar .most {
+  background: var(--yellow);
+}
+.bar > span:last-child,
+.pair-bar > span:last-child {
+  text-align: right;
+}
+.pair-bar i {
+  background: linear-gradient(var(--quiet), var(--quiet)) 50%/2px 100% no-repeat;
+}
+.pair-bar b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+@media (max-width: 560px) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .bar i {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .pair-bar {
+    grid-template-columns: minmax(0, 116px) minmax(0, 1fr) 52px;
+    gap: 8px;
+    font-size: 16px;
+  }
+}
+
+/* Axes under charts */
+.ticks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  font-weight: 700;
+  font-size: 16px;
+  margin-top: 6px;
+}
+.stripes-months {
+  position: relative;
+  height: 26px;
+  font-weight: 700;
+  font-size: 16px;
+  margin-top: 6px;
+}
+.stripes-months span {
+  position: absolute;
+}
+.stripes-months em {
+  font-style: normal;
+}
+@media (max-width: 560px) {
+  .stripes-months em {
+    display: none;
+  }
+}
+
+/* High school to college */
+.day-chart {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 2px;
+  height: clamp(280px, 52vh, 460px);
+}
+.day-chart button {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 0;
+  border: 0;
+  background: none;
+  height: 100%;
+}
+.day-chart i {
+  display: block;
+  width: 100%;
+  flex: none;
+}
+.day-chart [aria-pressed='true'] {
+  outline: 3px solid var(--yellow);
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+/* Week by week */
+.activity-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+@media (min-width: 1100px) {
+  .activity-buttons {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.activity-buttons button {
+  display: grid;
+  grid-template-rows: 2.6em auto 1fr;
+  text-align: left;
+  padding: 10px 9px 12px;
+  line-height: 1.3;
+}
+.activity-buttons button[aria-pressed='true'] {
+  border-color: var(--yellow);
+}
+.activity-buttons svg {
+  display: block;
+  width: 100%;
+  height: 84px;
+  margin: 6px 0 8px;
+}
+.activity-buttons span {
+  font-size: 16px;
+  color: var(--soft);
+}
+#stripes-heading {
+  scroll-margin-top: 60px;
+}
+.activity-stripes {
+  display: flex;
+  height: clamp(200px, 32vw, 300px);
+  margin-top: 16px;
+}
+.activity-stripes i {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* Findings */
+.finding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 10px 40px;
+  border-top: 1px solid var(--line);
+  padding: 20px 0 28px;
+}
+[data-links] {
+  margin-top: 26px;
+}
+h3 + [data-links] {
+  margin-top: 0;
+}
+.finding p + .bar {
+  margin-top: 10px;
+}
+@media (max-width: 700px) {
+  .finding {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Sleep */
+#sleep-chart {
+  display: block;
+  width: 100%;
+  height: 380px;
+}
+#sleep-chart text {
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--blue);
+}
+#sleep-box label {
+  display: block;
+  font-weight: 700;
+  margin-top: 10px;
+}
+#sleep-box .key {
+  margin-top: 0;
+}
+
+/* Words */
+.common-words {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px 44px;
+  align-items: start;
+  margin: 14px 0 0;
+}
+.common-words > div button {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 30px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
+  padding: 3px 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-weight: 400;
+}
+.common-words button b {
+  display: block;
+  height: 16px;
+  background: var(--quiet);
+}
+.common-words button span:last-child {
+  text-align: right;
+}
+.common-words button:hover {
+  background: var(--panel);
+}
+.common-words button[aria-pressed='true'] {
+  font-weight: 700;
+}
+.common-words button[aria-pressed='true'] b {
+  background: var(--yellow);
+}
+.common-words figure {
+  margin: 0;
+  position: sticky;
+  top: calc(var(--top, 0px) + 78px);
+}
+.common-words figure h3 {
+  margin: 0 0 6px;
+}
+.word-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px 44px;
+  border-top: 1px solid var(--line);
+  padding: 20px 0 32px;
+}
+.part .word-entry h2 {
+  font-size: 30px;
+  margin: 0;
+}
+.word-entry .meta {
+  color: var(--soft);
+  margin: 2px 0 10px;
+}
+.word-entry ul {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.word-entry li {
+  padding-left: 14px;
+  border-left: 3px solid var(--quiet);
+}
+.word-entry li span {
+  white-space: nowrap;
+  font-size: 16px;
+  color: var(--soft);
+}
+.word-entry figure {
+  margin: 0;
+  align-self: end;
+}
+.month-bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3px;
+  align-items: end;
+  min-height: 128px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.month-bars i {
+  display: block;
+  background: var(--quiet);
+  border-bottom: 2px solid var(--quiet);
+  box-sizing: content-box;
+}
+.month-bars i.peak {
+  background: var(--yellow);
+}
+.month-bars em {
+  font-style: normal;
+  font-weight: 700;
+  display: block;
+}
+.word-entry figcaption,
+.common-words figcaption {
+  margin-top: 8px;
+  font-size: 16px;
+}
+@media (max-width: 700px) {
+  .common-words,
+  .word-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .common-words figure {
+    order: -1;
+    position: static;
+  }
+  .common-words > div button {
+    min-height: 44px;
+  }
+  .month-bars {
+    min-height: 0;
+  }
+}
+
+/* A year ago */
+.year-ago {
+  background: var(--panel);
+  padding: 22px clamp(16px, 3vw, 30px) 26px;
+  margin-top: 0 !important;
+}
+.year-ago p:first-child {
+  font-weight: 700;
+  font-size: 20px;
+}
+.year-ago p + p {
+  font-size: clamp(30px, 4.6vw, 52px);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--yellow);
+  margin-top: 6px;
+  text-wrap: balance;
+}

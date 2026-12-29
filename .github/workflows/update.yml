@@ -1,0 +1,52 @@
+# The daily update. 09:23 UTC is 04:23 in New York in winter and 05:23 in summer; GitHub can start it late.
+name: Update
+on:
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      saved: ${{ steps.save.outputs.saved }}
+      result: ${{ steps.update.outcome }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - id: update
+        continue-on-error: true
+        run: node scripts/update.mjs
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+          TRACKER_LINK: ${{ secrets.TRACKER_LINK }}
+      - id: save
+        run: |
+          if git diff --quiet; then echo "Nothing to save"; exit 0; fi
+          git config user.name "Daily update"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Daily update"
+          git pull --rebase
+          git push
+          echo "saved=yes" >> "$GITHUB_OUTPUT"
+  # Saves made by a workflow don't start another one, so publishing is called here
+  publish:
+    needs: update
+    if: needs.update.outputs.saved == 'yes'
+    uses: ./.github/workflows/publish.yml
+  # Marks the run as failed, which makes GitHub email her
+  report:
+    needs: update
+    if: needs.update.outputs.result == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::error::Part of the daily update failed. The reason is in the update job." && exit 1

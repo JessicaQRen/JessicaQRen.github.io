@@ -1,0 +1,84 @@
+/* Art */
+
+/* Pictures in a row share one height; --ratio is set in site.js */
+.works figure {
+  --ratio: 0.8;
+  margin: 0;
+}
+/* The first three works: the third goes under the first, and the second stands beside both.
+   The column width makes the two sides equally tall, for these three pictures. */
+.works .lead {
+  display: grid;
+  gap: 36px 24px;
+}
+/* The rest: four columns that reach both margins, with the same gaps throughout. The first is wider. */
+.works .wall {
+  display: grid;
+  grid-template-columns: minmax(0, 308fr) repeat(3, minmax(0, 229fr));
+  align-items: start;
+  gap: 36px 24px;
+  margin-top: 36px;
+}
+.works .wall > div {
+  display: grid;
+  gap: 36px;
+}
+@media (max-width: 700px) {
+  .works .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .works .wall > div {
+    display: contents;
+  }
+  .works .wall > :first-child figure {
+    grid-column: 1 / 3;
+  }
+}
+@media (min-width: 701px) {
+  .works .lead {
+    grid-template-columns: calc((100% - 24px) * 0.7 - 32px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .works .lead figure:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+.works button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.works img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+}
+.works figcaption {
+  margin-top: 10px;
+  font-size: 16px;
+}
+.viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 16px;
+  border: 0;
+  background: var(--deep);
+  color: #fff;
+  cursor: zoom-out;
+}
+.viewer img {
+  display: block;
+  width: 100%;
+  height: calc(100% - 64px);
+  object-fit: contain;
+}
+.viewer p {
+  margin-top: 12px;
+  text-align: center;
+}

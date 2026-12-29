@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mostly movies</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="movies.css" />
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <div class="cur" aria-hidden="true"></div>
+        <div class="cur" aria-hidden="true"></div>
+        <div class="val" aria-hidden="true"></div>
+        <div class="mq">
+          <h1>Mostly movies</h1>
+          <p>
+            556 films (including 20 TV shows), one critic, zero qualifications. Interpreted from every rating
+            I have given on Letterboxd as of Dec 23, 2026.
+          </p>
+        </div>
+      </header>
+      <section class="sc" id="A">
+        <div class="pin">
+          <canvas id="c" role="img" aria-label="One dot per film, rearranged at each step"></canvas>
+        </div>
+        <div class="cards">
+          <div class="card">
+            <h2>Every dot is a film</h2>
+            <p>Hover or tap one to see what it is. The darker the dot, the higher I rated it.</p>
+          </div>
+          <div class="card">
+            <h2>I was fairly generous</h2>
+            <p>
+              The average is <b>3.5</b>, and I gave five stars to <b id="n5"></b> films. Only
+              <b id="n1"></b> got one star or less.
+            </p>
+          </div>
+          <div class="card">
+            <h2>Do they make them like they used to?</h2>
+            <p>
+              By release decade, my average is <b id="d80"></b> for the 1980s and <b id="d20"></b> for the
+              2020s.
+            </p>
+            <p>
+              I doubt films got worse by a full star. Most likely, I was more selective with older films, and
+              the ones that lasted were good.
+            </p>
+          </div>
+          <div class="card">
+            <h2>Then there are sequels</h2>
+            <p>
+              These are 76 series, with a line from the first film to the final one I rated and any others in
+              between. In <b>65</b> of them, the final film is lower than the first (red). Seven end higher
+              (yellow) and four end level (orange). The mean drop from first to final is 1.10 stars.
+            </p>
+            <p>The thicker the line, the more series got exactly those ratings.</p>
+          </div>
+          <div class="card">
+            <h2>One at a time</h2>
+            <p>
+              The same 76 series, from the biggest drop to the biggest rise. Hover or tap one to see its films
+              and ratings.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="band turn">
+        <div class="in">
+          <h2>Your turn</h2>
+          <p style="font-size: 19px">Rate at least eight, and I can say how closely we agree.</p>
+          <div class="g2">
+            <div class="fc">
+              <p class="s" id="ct" style="margin: 0 0 6px"></p>
+              <p class="d" id="fl" style="font-size: clamp(27px, 3.6vw, 40px)"></p>
+              <div
+                class="rt"
+                id="rt"
+                role="slider"
+                tabindex="0"
+                aria-label="Your rating, in half stars. Arrow keys to change, Enter to rate."
+                aria-valuemin="0"
+                aria-valuemax="5"
+              ></div>
+              <div class="row"><button id="sk">Haven’t seen it</button><button id="un">Undo</button></div>
+              <p id="last" class="s" aria-live="polite"></p>
+            </div>
+            <div>
+              <svg
+                id="g"
+                style="width: 100%"
+                role="img"
+                aria-label="Your rating against mine for each film"
+              ></svg>
+            </div>
+          </div>
+          <p id="v" style="margin-top: 22px" aria-live="polite"></p>
+          <div class="row"><button id="cp">Copy the result</button><span id="cs"></span></div>
+          <div id="see"></div>
+        </div>
+      </section>
+      <section class="band">
+        <div class="in">
+          <h2>What should we watch?</h2>
+          <p style="font-size: 19px">
+            <span id="nw"></span> films on my watchlist that I haven’t seen. Given you’re deep into my
+            website, I’d assume we know each other.
+          </p>
+          <div class="row" id="dc"></div>
+          <div class="tk" id="pk" aria-live="polite"></div>
+          <button id="dr" class="go">Three more</button>
+        </div>
+      </section>
+    </main>
+    <script src="movies-data.js"></script>
+    <script src="movies.js"></script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Anyone can read the guestbook and add to it. Nobody can change an entry.
+    // Only Jessica can delete one.
+    match /guestbook/{entry} {
+      allow get: if true;
+      allow list: if request.query.limit <= 25;
+      allow create: if isEntry(request.resource.data);
+      allow delete: if isJessica();
+    }
+    // The site adds visits (code/visits.js). Only Jessica can read or delete them.
+    match /visits/{record} {
+      allow read, delete: if isJessica();
+      allow create: if isVisit(request.resource.data);
+    }
+
+    // Replace YOUR-USER-ID with hers, from Firebase > Authentication > Users.
+    function isJessica() {
+      return request.auth != null && request.auth.uid == 'YOUR-USER-ID';
+    }
+    function isShort(text, length) {
+      return text is string && text.size() <= length;
+    }
+    function isVisit(data) {
+      return data.keys().hasOnly(['visit', 'from', 'referrer', 'device', 'browser', 'system', 'screen', 'window',
+          'theme', 'language', 'zone', 'kind', 'page', 'to', 'seconds', 'depth', 'at'])
+        && data.kind in ['open', 'leave', 'click']
+        && isShort(data.visit, 36) && isShort(data.from, 40) && isShort(data.referrer, 60)
+        && isShort(data.device, 20) && isShort(data.browser, 20) && isShort(data.system, 20)
+        && isShort(data.screen, 20) && isShort(data.window, 20) && isShort(data.theme, 10)
+        && isShort(data.language, 20) && isShort(data.zone, 60)
+        && isShort(data.page, 60) && isShort(data.to, 200)
+        && data.seconds is int && data.seconds >= 0 && data.seconds <= 86400
+        && data.depth is int && data.depth >= 0 && data.depth <= 100
+        && data.at == request.time;
+    }
+    function isEntry(data) {
+      return data.keys().hasAll(['name', 'text', 'image', 'at'])
+        && data.keys().hasOnly(['name', 'text', 'image', 'at'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 60
+        && data.text is string && data.text.size() <= 1000
+        && data.image is string && data.image.size() <= 200000
+        && (data.image == '' || data.image.matches('data:image/jpeg;base64,.*'))
+        && (data.text != '' || data.image != '')
+        && data.at == request.time;
+    }
+  }
+}

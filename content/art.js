@@ -1,0 +1,110 @@
+// ART. Changes occasionally. Shown in this order.
+// Put a picture in the art folder, then add:
+//   { file: 'art/name.jpg', title: '', medium: '', year: '', alt: 'What it shows, for people who can’t see it' },
+// - The first three share one block: the third sits under the first, and the second stands beside both.
+// - The rest hang in four columns, the first the widest. column says which one, and a work without it joins the
+//   shortest column.
+// - hidden: true keeps a work off the page.
+const ART = [
+  {
+    file: 'art/subway-view.jpg',
+    title: 'Subway View',
+    medium: 'acrylic paint, charcoal, cardstock',
+    year: '2025',
+    alt: 'A row of seated subway riders seen from the waist down, their shoes resting on a floor painted as a subway map.',
+  },
+  {
+    file: 'art/little-tykes-outgrown.jpg',
+    title: 'Little Tykes, Outgrown',
+    medium: 'charcoal, soft pastel, cardstock',
+    year: '2025',
+    alt: 'A teenage girl sits in a red toy car far too small for her, with yellow pieces of the car floating around her.',
+  },
+  {
+    file: 'art/subway-psas.jpg',
+    title: 'Subway PSAs',
+    medium: 'charcoal, paint pens, hot glue, cardboard',
+    year: '2025',
+    alt: 'A cardboard model of a subway car door, photographed eight ways, with paper figures that slide into the doorway.',
+  },
+  {
+    file: 'art/progress-at-all-costs.jpg',
+    column: 2,
+    title: 'Progress at All Costs',
+    medium: 'charcoal, soft pastel, acrylic paint, electrical wire, cardstock',
+    year: '2024',
+    alt: 'A hand wrapped in red and black wire holds up a mechanical skull with blue eyes.',
+  },
+  {
+    file: 'art/camera-inception.jpg',
+    column: 3,
+    title: 'Camera Inception',
+    medium: 'charcoal, soft pastel, acrylic paint, cardstock',
+    year: '2024',
+    alt: 'In a diner, a young woman holds up a camera, and behind her another woman photographs the counter with a phone.',
+  },
+  {
+    file: 'art/fooled.jpg',
+    column: 2,
+    title: 'Foo(le)d',
+    medium: 'charcoal, white charcoal pencil, soft pastel, cardstock',
+    year: '2024',
+    alt: 'Seen from inside a refrigerator of jars and cans, a teenager reaches for three red apples.',
+  },
+  {
+    file: 'art/digital-noodles.jpg',
+    column: 1,
+    title: 'Digital Noodles',
+    medium: 'acrylic paint, soft pastel, cardstock',
+    year: '2024',
+    alt: 'Seen from above, a girl lifts green pixelated noodles from a bowl with chopsticks, on a red background.',
+  },
+  {
+    file: 'art/carved-to-expectations.jpg',
+    column: 4,
+    title: 'Carved to Expectations',
+    medium: 'charcoal, cardstock',
+    year: '2024',
+    alt: 'Many hands grip and push at a man’s face. Two hands extend past the bottom edge of the paper.',
+  },
+  {
+    file: 'art/drowning-in-work.jpg',
+    column: 4,
+    title: 'Drowning (in Work)',
+    medium: 'charcoal, white charcoal pencil, acrylic paint, cardstock',
+    year: '2024',
+    alt: 'A man in a suit types on a keyboard while he sinks into a whirlpool in the desk, which drips over its edges.',
+  },
+  {
+    file: 'art/conan.jpg',
+    column: 1,
+    title: 'Conan',
+    medium: 'ink, charcoal, matte medium, xerox toner, paper, cardboard',
+    year: '2024',
+    alt: 'A person with curly hair and pointed ears sits in a striped sweater and jeans, in front of a wall of cut cardboard diamonds.',
+  },
+  {
+    file: 'art/box-me-in.jpg',
+    column: 3,
+    title: 'Box Me In',
+    medium: 'charcoal, white charcoal pencil, cardstock',
+    year: '2023',
+    alt: 'A crouching man in a hat draws a white box around himself.',
+  },
+  {
+    file: 'art/to-be-blocked-in.jpg',
+    hidden: true,
+    title: 'To Be Blocked In',
+    medium: 'charcoal, soft pastel, acrylic paint, paper',
+    year: '2023',
+    alt: 'A man in a suit climbs over a subway turnstile against a dark blue sky.',
+  },
+  {
+    file: 'art/ground.jpg',
+    hidden: true,
+    title: 'Ground',
+    medium: 'charcoal, white charcoal pencil, cardstock',
+    year: '2023',
+    alt: 'A close study of a gear, a threaded shaft, and bolts.',
+  },
+];
