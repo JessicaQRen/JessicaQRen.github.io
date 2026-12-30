@@ -74,6 +74,7 @@ const ART = [
     medium: 'charcoal, white charcoal pencil, acrylic paint, cardstock',
     year: '2024',
     alt: 'A man in a suit types on a keyboard while he sinks into a whirlpool in the desk, which drips over its edges.',
+    hidden: true,
   },
   {
     file: 'art/conan.jpg',
