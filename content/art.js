@@ -82,6 +82,7 @@ const ART = [
     medium: 'ink, charcoal, matte medium, xerox toner, paper, cardboard',
     year: '2024',
     alt: 'A person with curly hair and pointed ears sits in a striped sweater and jeans, in front of a wall of cut cardboard diamonds.',
+    hidden: true,
   },
   {
     file: 'art/box-me-in.jpg',
