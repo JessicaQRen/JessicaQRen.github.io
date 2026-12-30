@@ -352,6 +352,73 @@ pre {
   color: var(--quiet);
   font-size: 15px;
 }
+/* Each visit: when, what they saw, then what they used */
+.visit {
+  overflow-wrap: anywhere;
+}
+.visit strong {
+  font-weight: 700;
+}
+.visit-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+}
+.visit-link {
+  color: #fff;
+  background: var(--red);
+  padding: 0 6px;
+}
+.visit-top span,
+.visit small {
+  color: var(--quiet);
+  font-size: 15px;
+}
+.visit small {
+  display: block;
+}
+section > button {
+  margin-top: 14px;
+}
+.columns {
+  list-style: none;
+  padding: 0;
+  max-width: none;
+  display: flex;
+  gap: 3px;
+  align-items: end;
+  overflow-x: auto;
+}
+.columns li {
+  flex: 1 0 20px;
+  text-align: center;
+  font-size: 14px;
+}
+.columns b,
+.columns span,
+.columns i {
+  display: block;
+}
+.columns i {
+  background: var(--blue);
+}
+.columns span {
+  border-top: 1px solid var(--quiet);
+  color: var(--quiet);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 0 40px;
+}
+.facts h2 {
+  font-size: 20px;
+  margin-top: 26px;
+}
+.facts .bars li {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 34px;
+}
 
 #status {
   position: fixed;

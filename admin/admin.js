@@ -844,9 +844,46 @@ const showGuestbook = () => {
 
 // ---------- Visitors ----------
 // code/visits.js on the site sends a record when a page is opened or left, or an outside link is chosen.
+// One visit is one load of the site: a reload, or coming back later, starts another.
 
-const duration = (seconds) =>
-  seconds < 60 ? `${Math.round(seconds)} s` : `${Math.floor(seconds / 60)} min ${Math.round(seconds % 60)} s`;
+// The names the site shows for each address. The parts are those of the hour project.
+const SITE_PAGES = {
+  home: 'Front page',
+  now: 'Now',
+  research: 'Research',
+  projects: 'Projects',
+  personal: 'Personal',
+  guestbook: 'Guestbook',
+  thoughts: 'Thoughts',
+  art: 'Art',
+  media: 'Media Consumed',
+  ppp: 'PPP (Password Protected Puzzles)',
+};
+const HOUR_PARTS = {
+  'the-log': 'The log',
+  'story-year': 'The year',
+  activities: 'Week by week',
+  'average-day': 'High school to college',
+  sleep: 'Sleep',
+  relationships: 'Connections',
+  dictionary: 'Words',
+  'a-year-ago': 'A year ago',
+};
+const pageTitle = (id) => {
+  const listed = [...values.PROJECTS, ...values.THOUGHTS].find((item) => item.id === id);
+  if (listed) return listed.title.split(': ')[0]; // DreamAI2, without its subtitle
+  if (Object.hasOwn(HOUR_PARTS, id)) return `${pageTitle('hours')}: ${HOUR_PARTS[id]}`;
+  return Object.hasOwn(SITE_PAGES, id) ? SITE_PAGES[id] : `/${id} (no such page now)`;
+};
+// Mostly Movies scrolls inside a frame, so how far down people got isn't known there
+const hasDepth = (id) => id !== 'mostly-movies';
+
+const duration = (seconds) => {
+  const whole = Math.round(seconds);
+  if (whole < 60) return `${whole} s`;
+  if (whole < 3600) return `${Math.floor(whole / 60)} min ${whole % 60} s`;
+  return `${Math.floor(whole / 3600)} h ${Math.floor((whole % 3600) / 60)} min`;
+};
 const middle = (numbers) => {
   const sorted = [...numbers].sort((a, b) => a - b);
   const half = sorted.length >> 1;
@@ -857,31 +894,60 @@ const countBy = (items, key) => {
   for (const item of items) if (item[key]) counts.set(item[key], (counts.get(item[key]) || 0) + 1);
   return counts;
 };
+const languageName = (code) => {
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'language', languageDisplay: 'standard' }).of(code);
+  } catch {
+    return code;
+  }
+};
+const zoneName = (zone) => zone.replaceAll('_', ' ');
 
-// Puts the records of each visit together. The time on a page is the sum of its "leave" records.
+// Puts the records of each visit together, oldest visit first. The time on a page is the sum of its "leave"
+// records. Records sent at the same moment can arrive in either order, so every "open" is read first.
 const gatherVisits = (records) => {
   const visits = new Map();
-  for (const record of [...records].reverse()) {
-    if (!visits.has(record.visit)) visits.set(record.visit, { ...record, pages: [], clicks: [], seconds: 0 });
+  const ordered = records.map((record) => ({ ...record, at: Date.parse(record.at) }));
+  ordered.sort((a, b) => a.at - b.at);
+  const openPage = (visit, { page, at }) => {
+    const view = { id: page, name: pageTitle(page), at, seconds: 0, depth: 0, clicks: [] };
+    visit.pages.push(view);
+    return view;
+  };
+  for (const record of ordered) {
+    if (!visits.has(record.visit))
+      visits.set(record.visit, {
+        ...record,
+        language: languageName(record.language),
+        zone: zoneName(record.zone),
+        browser: record.browser === 'Other' ? 'Unknown browser' : record.browser,
+        system: record.system === 'Other' ? 'Unknown system' : record.system,
+        pages: [],
+        seconds: 0,
+      });
+    if (record.kind === 'open') openPage(visits.get(record.visit), record);
+  }
+  for (const record of ordered) {
+    if (record.kind === 'open') continue;
     const visit = visits.get(record.visit);
-    if (record.kind === 'open') visit.pages.push({ page: record.page, seconds: 0, depth: 0 });
-    if (record.kind === 'click') visit.clicks.push(record.to);
+    const sameId = visit.pages.filter((view) => view.id === record.page);
+    // No page is found if it was opened before the time shown, or if its "open" was lost
+    const view = sameId.findLast((other) => other.at <= record.at) || sameId[0] || openPage(visit, record);
+    if (record.kind === 'click') view.clicks.push(record.to);
     if (record.kind === 'leave') {
-      const view = visit.pages.findLast((other) => other.page === record.page);
       visit.seconds += record.seconds;
-      if (view) {
-        view.seconds += record.seconds;
-        view.depth = Math.max(view.depth, record.depth);
-      }
+      view.seconds += record.seconds;
+      view.depth = Math.max(view.depth, record.depth);
     }
   }
+  for (const visit of visits.values()) visit.pages.sort((a, b) => a.at - b.at);
   return [...visits.values()];
 };
 
 // Bars for one question: how many visits gave each answer. extra adds words after the number.
-const bars = (heading, counts, { extra, keepOrder, none = 'None yet.' } = {}) => {
-  const rows = [...counts].filter(([, count]) => count);
-  if (!keepOrder) rows.sort((a, b) => b[1] - a[1]);
+const MOST_BARS = 31;
+const bars = (heading, counts, { extra, none = 'None yet.' } = {}) => {
+  const rows = [...counts].sort((a, b) => b[1] - a[1]);
   const most = Math.max(...rows.map(([, count]) => count));
   return el(
     'section',
@@ -891,7 +957,7 @@ const bars = (heading, counts, { extra, keepOrder, none = 'None yet.' } = {}) =>
       ? el(
           'ul',
           { className: 'bars' },
-          rows.slice(0, 31).map(([name, count]) => {
+          rows.slice(0, MOST_BARS).map(([name, count]) => {
             const bar = el('i');
             bar.style.width = `${(count / most) * 100}%`;
             return el(
@@ -905,33 +971,110 @@ const bars = (heading, counts, { extra, keepOrder, none = 'None yet.' } = {}) =>
           }),
         )
       : el('p', { className: 'quiet' }, none),
+    rows.length > MOST_BARS && el('p', { className: 'quiet' }, `And ${rows.length - MOST_BARS} more.`),
   );
 };
 
-const visitRow = (visit) => {
-  const pages = visit.pages.map((view) =>
-    view.seconds ? `${view.page} (${duration(view.seconds)})` : view.page,
+// Columns for days or hours, in order, with the empty ones kept. Each is [short label, full label, visits].
+const columns = (heading, items) => {
+  const most = Math.max(1, ...items.map(([, , count]) => count));
+  return el(
+    'section',
+    {},
+    el('h2', {}, heading),
+    el(
+      'ol',
+      { className: 'columns' },
+      items.map(([label, name, count]) => {
+        const column = el('i');
+        column.style.height = `${(count / most) * 80}px`;
+        const words = `${name}: ${count} ${count === 1 ? 'visit' : 'visits'}`;
+        return el(
+          'li',
+          { title: words },
+          el('b', {}, count ? String(count) : ''),
+          column,
+          el('span', {}, label),
+        );
+      }),
+    ),
   );
+};
+
+// The latest days in New York, oldest first
+const latestDays = (count) => {
+  const today = Date.parse(`${new Date().toLocaleDateString('en-CA', NEW_YORK)}T12:00:00Z`);
+  return Array.from({ length: count }, (_, i) => longDate(new Date(today - (count - 1 - i) * 86400000)));
+};
+
+const visitRow = (visit) => {
+  const steps = visit.pages.flatMap((view, i) => {
+    const details = [
+      view.seconds && duration(view.seconds),
+      view.seconds && hasDepth(view.id) && `${view.depth}% down`,
+      ...view.clicks.map((to) => `opened ${to}`),
+    ].filter(Boolean);
+    return [i > 0 && ' → ', el('strong', {}, view.name), details.length > 0 && ` (${details.join(', ')})`];
+  });
+  // Their own clock, when it isn't New York's
+  let localTime = '';
+  try {
+    const zone = visit.zone.replaceAll(' ', '_');
+    const theirs = new Date(visit.at).toLocaleTimeString('en-GB', {
+      timeZone: zone,
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    if (zone && theirs !== clock(new Date(visit.at))) localTime = ` (${theirs} there)`;
+  } catch {}
   const about = [
-    visit.from && `Link: ${visit.from}`,
-    visit.referrer && `From ${visit.referrer}`,
     visit.device,
     visit.system,
     visit.browser,
+    `${visit.screen} screen`,
+    `${visit.window} window`,
+    `${visit.theme.toLowerCase()} mode`,
     visit.language,
-    visit.zone,
+    visit.zone && visit.zone + localTime,
   ];
   return el(
     'li',
-    {},
+    { className: 'visit' },
     el(
       'div',
-      { className: 'words' },
+      { className: 'visit-top' },
+      visit.from && el('b', { className: 'visit-link' }, visit.from),
       el('b', {}, moment(visit.at)),
-      el('div', {}, pages.join(' → ')),
-      visit.clicks.length > 0 && el('div', {}, `Chose ${visit.clicks.join(', ')}`),
-      el('span', {}, about.filter(Boolean).join(', ')),
+      visit.seconds > 0 && el('span', {}, `${duration(visit.seconds)} in all`),
+      visit.referrer && el('span', {}, `from ${visit.referrer}`),
     ),
+    el('div', {}, steps),
+    el('small', {}, about.filter(Boolean).join(', ')),
+  );
+};
+
+const VISITS_AT_ONCE = 25;
+const visitList = (visits) => {
+  const waiting = [...visits].reverse();
+  const list = el('ul', { className: 'list' });
+  const more = button('', () => add());
+  const add = () => {
+    list.append(...waiting.splice(0, VISITS_AT_ONCE).map(visitRow));
+    more.hidden = !waiting.length;
+    more.textContent = `Older visits (${waiting.length})`;
+  };
+  add();
+  return el(
+    'section',
+    {},
+    el('h2', {}, 'Latest visits'),
+    el(
+      'p',
+      { className: 'quiet' },
+      'New York time. A reload or a later return is a new visit, so one person can be here more than once.',
+    ),
+    list,
+    more,
   );
 };
 
@@ -939,20 +1082,23 @@ const visitReport = (records) => {
   const visits = gatherVisits(records);
   if (!visits.length) return [el('p', {}, 'No visits in this time.')];
   const views = visits.flatMap((visit) => visit.pages);
+  const clicks = views.flatMap((view) => view.clicks.map((to) => ({ to })));
   const times = visits.map((visit) => visit.seconds).filter(Boolean);
-  const hours = new Map(Array.from({ length: 24 }, (_, h) => [`${String(h).padStart(2, '0')}:00`, 0]));
-  const days = new Map();
-  for (const visit of visits) {
-    const at = new Date(visit.at);
-    const hour = `${clock(at).slice(0, 2)}:00`;
-    hours.set(hour, hours.get(hour) + 1);
-    days.set(longDate(at), (days.get(longDate(at)) || 0) + 1);
-  }
-  const typical = (page) => {
-    const seen = views.filter((view) => view.page === page && view.seconds);
+  const dayOf = countBy(
+    visits.map((visit) => ({ day: longDate(new Date(visit.at)) })),
+    'day',
+  );
+  const hourOf = countBy(
+    visits.map((visit) => ({ hour: clock(new Date(visit.at)).slice(0, 2) })),
+    'hour',
+  );
+  const days = latestDays(Math.min(31, Number(visitDays) + 1));
+  const typical = (name) => {
+    const seen = views.filter((view) => view.name === name && view.seconds);
     if (!seen.length) return '';
-    const depth = Math.round(middle(seen.map((view) => view.depth)));
-    return `${duration(middle(seen.map((view) => view.seconds)))}, ${depth}% down`;
+    const time = duration(middle(seen.map((view) => view.seconds)));
+    if (!hasDepth(seen[0].id)) return time;
+    return `${time}, ${Math.round(middle(seen.map((view) => view.depth)))}% down`;
   };
   return [
     el(
@@ -967,31 +1113,38 @@ const visitReport = (records) => {
     records.length === MOST_RECORDS
       ? el('p', { className: 'bad' }, `Only the latest ${MOST_RECORDS} records are shown.`)
       : '',
-    bars('Pages', countBy(views, 'page'), { extra: typical }),
+    bars('Pages', countBy(views, 'name'), { extra: typical }),
     el('p', { className: 'quiet' }, 'Beside each page: typical time on it, and how far down people got.'),
     bars('Your own links', countBy(visits, 'from'), {
       none: 'Add ?from=name to a link you send, before any #, to see when it is opened.',
     }),
-    bars('Came from', countBy(visits, 'referrer'), { none: 'No other site has sent anyone yet.' }),
-    bars(
-      'Outside links chosen',
-      countBy(
-        visits.flatMap((visit) => visit.clicks.map((to) => ({ to }))),
-        'to',
-      ),
+    visitList(visits),
+    columns(
+      `Days, ${days[0].split(',')[0]} to ${days.at(-1).split(',')[0]}`,
+      days.map((day) => [day.match(/\d+/)[0], day, dayOf.get(day) || 0]),
     ),
-    bars('Days', [...days].slice(-31), { keepOrder: true }),
-    bars('Hours, New York time', hours, { keepOrder: true }),
-    bars('Time zones', countBy(visits, 'zone')),
-    bars('Languages', countBy(visits, 'language')),
-    bars('Devices', countBy(visits, 'device')),
-    bars('Systems', countBy(visits, 'system')),
-    bars('Browsers', countBy(visits, 'browser')),
-    bars('Screen sizes', countBy(visits, 'screen')),
-    bars('Window sizes', countBy(visits, 'window')),
-    bars('Light or dark mode', countBy(visits, 'theme')),
-    el('h2', {}, 'Latest visits'),
-    el('ul', { className: 'list' }, visits.slice(-50).reverse().map(visitRow)),
+    columns(
+      'Hours, New York time',
+      Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')).map((hour) => [
+        hour,
+        `${hour}:00`,
+        hourOf.get(hour) || 0,
+      ]),
+    ),
+    el(
+      'div',
+      { className: 'facts' },
+      bars('Came from', countBy(visits, 'referrer'), { none: 'No other site has sent anyone yet.' }),
+      bars('Outside links chosen', countBy(clicks, 'to')),
+      bars('Time zones', countBy(visits, 'zone')),
+      bars('Languages', countBy(visits, 'language')),
+      bars('Devices', countBy(visits, 'device')),
+      bars('Systems', countBy(visits, 'system')),
+      bars('Browsers', countBy(visits, 'browser')),
+      bars('Light or dark mode', countBy(visits, 'theme')),
+      bars('Screen sizes', countBy(visits, 'screen')),
+      bars('Window sizes', countBy(visits, 'window')),
+    ),
   ];
 };
 
@@ -1047,10 +1200,11 @@ const showVisitors = () => {
   ];
 };
 
-// ---------- Art, Thoughts, and Projects ----------
-// All three are lists of things with a few fields, so they share one editor.
+// ---------- Art, Thoughts, Research, and Projects ----------
+// All are lists of things with a few fields, so they share one editor. Research and Projects are one list in
+// content/projects.js, so belongs says which of its items a tab shows.
 
-const listEditor = ({ name, intro, fields, blank, line, picture, prepare }) => {
+const listEditor = ({ name, intro, fields, blank, line, picture, prepare, belongs = () => true }) => {
   const items = values[name];
   const saveList = async (list, message, pictures) => {
     if (await savePart(name, list, message, pictures)) redraw();
@@ -1115,9 +1269,11 @@ const listEditor = ({ name, intro, fields, blank, line, picture, prepare }) => {
     const open = () => {
       const { collect, rows } = editor(item, i);
       const move = (step) => () => {
-        if (!items[i + step]) return;
+        let other = i + step;
+        while (items[other] && !belongs(items[other])) other += step;
+        if (!items[other]) return;
         const list = [...items];
-        [list[i], list[i + step]] = [list[i + step], list[i]];
+        [list[i], list[other]] = [list[other], list[i]];
         saveList(list, `${intro.title}: move ${item.title}`);
       };
       place.replaceChildren(
@@ -1170,8 +1326,12 @@ const listEditor = ({ name, intro, fields, blank, line, picture, prepare }) => {
         '',
       ),
     adding,
-    el('h2', {}, `${items.length} listed`),
-    el('ul', { className: 'list' }, items.map(row)),
+    el('h2', {}, `${items.filter(belongs).length} listed`),
+    el(
+      'ul',
+      { className: 'list' },
+      items.map((item, i) => belongs(item) && row(item, i)),
+    ),
   ];
 };
 
@@ -1233,14 +1393,11 @@ const showThoughts = () =>
     },
   });
 
-const showProjects = () =>
+const projectList = (section, intro) =>
   listEditor({
     name: 'PROJECTS',
-    intro: {
-      title: 'Projects',
-      words:
-        'Titles, dates, and descriptions for Research and Projects. The pages of the hour project and Mostly movies are in their own files.',
-    },
+    intro,
+    belongs: (project) => project.section === section,
     fields: [
       { key: 'title', label: 'Title', required: true },
       { key: 'date', label: 'Date' },
@@ -1269,7 +1426,15 @@ const showProjects = () =>
         },
       },
     ],
-    line: (project) => `${project.section === 'research' ? 'Research' : 'Projects'}, ${project.date}`,
+    line: (project) => project.date,
+  });
+const showResearch = () =>
+  projectList('research', { title: 'Research', words: 'Titles, dates, descriptions, and links.' });
+const showProjects = () =>
+  projectList('projects', {
+    title: 'Projects',
+    words:
+      'Titles, dates, and descriptions. The pages of the hour project and Mostly Movies are in their own files.',
   });
 
 // ---------- Résumé and contact ----------
@@ -1680,11 +1845,12 @@ const showAll = () => {
 
 const SECTIONS = {
   now: ['Now', showNow],
+  resume: ['Résumé', showResume],
   guestbook: ['Guestbook', showGuestbook],
   media: ['Media consumed', showMedia],
   thoughts: ['Thoughts', showThoughts],
-  resume: ['Résumé', showResume],
   art: ['Art', showArt],
+  research: ['Research', showResearch],
   projects: ['Projects', showProjects],
   visitors: ['Visitors', showVisitors],
   updates: ['Updates', showUpdates],
