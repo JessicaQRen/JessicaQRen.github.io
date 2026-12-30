@@ -105,7 +105,6 @@ const ART = [
   },
   {
     file: 'art/ground.jpg',
-    hidden: true,
     title: 'Ground',
     medium: 'charcoal, white charcoal pencil, cardstock',
     year: '2023',
