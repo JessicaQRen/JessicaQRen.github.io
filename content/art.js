@@ -50,6 +50,7 @@ const ART = [
     medium: 'charcoal, white charcoal pencil, soft pastel, cardstock',
     year: '2024',
     alt: 'Seen from inside a refrigerator of jars and cans, a teenager reaches for three red apples.',
+    hidden: true,
   },
   {
     file: 'art/digital-noodles.jpg',
