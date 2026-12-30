@@ -34,7 +34,6 @@ const ART = [
     medium: 'charcoal, soft pastel, acrylic paint, electrical wire, cardstock',
     year: '2024',
     alt: 'A hand wrapped in red and black wire holds up a mechanical skull with blue eyes.',
-    hidden: true,
   },
   {
     file: 'art/camera-inception.jpg',
