@@ -5,7 +5,7 @@
 // - The daily update rewrites the songs under "Listening" when Spotify is turned on, and leaves the
 //   podcast alone. Put "; " between songs.
 const NOW = {
-  date: 'December 28, 2026',
+  date: 'December 29, 2026',
   text: `
 # Reading
 Slouching Towards Utopia
@@ -26,7 +26,7 @@ This thing!
 About your mother 😏
 
 # Learning
-To drive, Multivar
+To drive, Multivariable
 
 # Procrastinating
 Chemistry
