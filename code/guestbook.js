@@ -20,16 +20,19 @@
   // Pictures are shrunk to fit inside an entry. firestore.rules allows 200,000 characters.
   const IMAGE_SIDE = 1200;
   const IMAGE_LIMIT = 190000;
+  // Firebase's own library, loaded only to be told about new entries
+  const FIREBASE_LIBRARY = 'https://www.gstatic.com/firebasejs/13.5.1';
   const IMAGE_PATTERN = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 
   // ---------- Where entries are kept ----------
-  // The store has page(after), which gives { entries, next }, and add(entry).
+  // The store has page(after), which gives { entries, next }, add(entry), and watch(after, onNew).
   // An entry is { id, name, text, image, at }.
 
   const firebaseStore = async () => {
     const { projectId, apiKey } = GUESTBOOK;
     if (!projectId || !apiKey) throw new Error('GUESTBOOK in content/settings.js is empty');
     const root = `projects/${projectId}/databases/(default)/documents`;
+    let database;
     const call = async (method, body) => {
       const reply = await fetch(`https://firestore.googleapis.com/v1/${root}:${method}?key=${apiKey}`, {
         method: 'POST',
@@ -58,6 +61,29 @@
         const found = rows.filter((row) => row.document).map((row) => toEntry(row.document));
         const entries = found.slice(0, PER_PAGE);
         return { entries, next: found.length > PER_PAGE ? entries.at(-1).at : null };
+      },
+      // Calls onNew with each entry signed after a date, as it is signed. Gives back a way to stop.
+      async watch(after, onNew) {
+        const { initializeApp } = await import(`${FIREBASE_LIBRARY}/firebase-app.js`);
+        const { getFirestore, collection, query, where, orderBy, limit, onSnapshot, Timestamp } =
+          await import(`${FIREBASE_LIBRARY}/firebase-firestore.js`);
+        database ??= getFirestore(initializeApp(GUESTBOOK, 'guestbook'));
+        const newer = query(
+          collection(database, 'guestbook'),
+          where('at', '>', Timestamp.fromDate(new Date(after || 0))),
+          orderBy('at', 'desc'),
+          limit(PER_PAGE + 1),
+        );
+        return onSnapshot(
+          newer,
+          (snapshot) => {
+            const added = snapshot.docChanges().filter((change) => change.type === 'added');
+            for (const { doc } of added.reverse()) {
+              onNew({ id: doc.id, ...doc.data(), at: doc.data().at.toDate().toISOString() });
+            }
+          },
+          (error) => console.warn('Guestbook:', error),
+        );
       },
       async add(entry) {
         const id = crypto.randomUUID();
@@ -133,6 +159,7 @@
       element('p', {}, element('b', { textContent: entry.name }), ' ', entry.text),
       element('time', { dateTime: entry.at, textContent: longDate(entry.at) }),
     );
+    item.dataset.id = entry.id;
     if (IMAGE_PATTERN.test(entry.image)) item.append(thumbnail(entry));
     return item;
   };
@@ -148,6 +175,16 @@
   let shownPage = 0;
   let isLoaded = false;
   let isLoading = false;
+
+  let newestAt = '';
+
+  // Adds an entry above the others, unless it is there already.
+  const addToTop = (entry) => {
+    if ([...list.children].some((item) => item.dataset.id === entry.id)) return;
+    list.prepend(entryItem(entry));
+    if (entry.at > newestAt) newestAt = entry.at;
+    showEmpty();
+  };
 
   const pageButton = (label, number) => {
     const button = element('button', { type: 'button', className: 'box', textContent: label });
@@ -173,15 +210,46 @@
       else starts.length = number + 1;
       if (isLoaded && number !== shownPage) find('#guest-heading').scrollIntoView({ block: 'nearest' });
       shownPage = number;
+      if (number === 0) newestAt = entries[0]?.at || '';
       isLoaded = true;
       showEmpty();
       showPageButtons();
+      watchForNew();
     } catch (error) {
       console.warn('Guestbook:', error);
       listNote.textContent = 'The entries didn’t load.';
       pages.replaceChildren(pageButton('Try again', number));
     }
     isLoading = false;
+  };
+
+  // ---------- New entries ----------
+  // While the page is open, entries that other people sign appear by themselves.
+  // Only the first page needs them: the others are older, and the first one loads again when it is opened.
+  const isOpen = () => isOnPage('guestbook');
+  let stopWatching = null;
+  const watchForNew = async () => {
+    if (stopWatching || !isOpen()) return;
+    let isStopped = false;
+    let disconnect = () => {};
+    stopWatching = () => {
+      isStopped = true;
+      disconnect();
+      stopWatching = null;
+    };
+    try {
+      const store = await openStore();
+      const arrive = (entry) => {
+        if (isLoading) setTimeout(arrive, 300, entry);
+        else if (shownPage === 0) addToTop(entry);
+      };
+      disconnect = await store.watch(newestAt, arrive);
+      if (isStopped) disconnect();
+    } catch (error) {
+      // Without the live connection, new entries still show after a reload.
+      console.warn('Guestbook:', error);
+      stopWatching = null;
+    }
   };
 
   // ---------- Pictures ----------
@@ -282,8 +350,7 @@
       if (shownPage) {
         await showEntries(0);
       } else {
-        list.prepend(entryItem(saved));
-        showEmpty();
+        addToTop(saved);
       }
       form.reset();
       setImage('');
@@ -296,10 +363,12 @@
     signButton.disabled = false;
   });
 
-  // Entries load the first time the page is opened.
+  // Entries load the first time the page is opened, and new ones arrive for as long as it is open.
   const openPage = () => {
     viewer.close();
-    if (isOnPage('guestbook') && !isLoaded) showEntries(0);
+    if (!isOpen()) stopWatching?.();
+    else if (isLoaded) watchForNew();
+    else showEntries(0);
   };
   addEventListener('pagechange', openPage);
   openPage();

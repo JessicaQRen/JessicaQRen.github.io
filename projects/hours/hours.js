@@ -385,13 +385,16 @@
 
   // ---------- Sleep ----------
 
-  // Sun times are calculated for where I was each day, to within a few minutes, and shown on New York time.
+  // Sun times are calculated for where I was each day, to within about five minutes, on New York time like the log.
+  // The chart moves them, and the hours, to local time.
   // [first day, name, latitude, longitude, hours ahead of New York]. Days are the log's, so a flight counts
   // as the place it left or reached. March 27 to 29 isn't recorded, and is counted as Huangshan.
   const NEW_YORK = ['New York', 40.76, -73.95, 0];
   const ITHACA = ['Ithaca', 42.45, -76.5, 0];
   const PLACES = [
     [1, 1, ...NEW_YORK],
+    [2, 20, 'Boston', 42.36, -71.06, 0],
+    [2, 22, ...NEW_YORK],
     [3, 21, 'Shanghai', 31.23, 121.47, 12],
     [3, 24, 'Huangshan', 29.71, 118.34, 12],
     [3, 30, 'Jinan', 36.65, 117.12, 12],
@@ -411,6 +414,11 @@
     [7, 8, 'Shanghai', 31.23, 121.47, 12],
     [7, 11, ...NEW_YORK],
     [8, 14, ...ITHACA],
+    [10, 9, ...NEW_YORK],
+    [10, 14, ...ITHACA],
+    [11, 25, ...NEW_YORK],
+    [11, 30, ...ITHACA],
+    [12, 17, ...NEW_YORK],
     [12, 21, 'Orlando', 28.54, -81.38, 0],
   ].map(([month, day, name, lat, lon, ahead]) => ({
     from: firstDayOf(month - 1) + day - 1,
@@ -452,6 +460,22 @@
   const ALL_DAYS = [...Array(DAY_COUNT).keys()];
   const ALL_DAYLIGHT_SLEPT = ALL_DAYS.reduce((x, d) => x + daylightSlept(d), 0);
 
+  // Every logged hour on the clock where I was, counted from the start of the year, with the parts of it that had
+  // sun. Flying to Asia skips 12 hours, which stay blank. Flying back repeats 12 (the flights, all awake), and the
+  // later ones are shown.
+  const LOCAL_HOURS = new Map();
+  ALL_DAYS.forEach((d) => {
+    for (let h = 0; h < 24; h++) {
+      const cell = d * 24 + h + placeOf(d).ahead;
+      if (categoryAt(d, h) !== -1 && cell < DAY_COUNT * 24) {
+        const sunUp = SUN_UP[d]
+          .map(([up, down]) => [Math.max(0, up - h), Math.min(1, down - h)])
+          .filter(([up, down]) => down > up);
+        LOCAL_HOURS.set(cell, { asleep: categoryAt(d, h) === 0, sunUp });
+      }
+    }
+  });
+
   const drawSun = () => {
     const s = find('#sleep-chart');
     const W = s.clientWidth;
@@ -462,21 +486,25 @@
     const g = W / DAY_COUNT;
     const Y = (h) => (h / 24) * 350;
     s.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    let o = `<rect width="${W}" height="350" fill="#071133"/>`;
-    SUN_UP.forEach((parts, i) => {
-      for (const [up, down] of parts)
-        o += `<rect x="${i * g}" y="${Y(up)}" width="${g + 1}" height="${Y(down) - Y(up)}" fill="#5d5638"/>`;
-    });
-    for (const d of ALL_DAYS) {
-      for (let h = 0; h < 24; h++) {
-        if (categoryAt(d, h) === 0) {
-          const day = SUN_UP[d].some(([up, down]) => h + 0.5 > up && h + 0.5 < down);
-          o += `<rect x="${d * g}" y="${Y(h)}" width="${g + 0.3}" height="${Y(1) + 0.3}" fill="${day ? '#ffd23f' : COLORS[0]}"/>`;
-        }
-      }
+    // One path for each color. An hour with sunrise or sunset in it is split at that minute.
+    const dark = [];
+    const light = [];
+    const asleepInDark = [];
+    const asleepInLight = [];
+    for (const [cell, { asleep, sunUp }] of LOCAL_HOURS) {
+      const x = Math.floor(cell / 24) * g;
+      const box = (from, to) =>
+        `M${x.toFixed(2)} ${Y(from).toFixed(2)}h${(g + 0.3).toFixed(2)}V${(Y(to) + 0.2).toFixed(2)}h${(-g - 0.3).toFixed(2)}z`;
+      const top = cell % 24;
+      (asleep ? asleepInDark : dark).push(box(top, top + 1));
+      for (const [up, down] of sunUp) (asleep ? asleepInLight : light).push(box(top + up, top + down));
     }
+    const path = (boxes, fill) => `<path d="${boxes.join('')}" fill="${fill}"/>`;
     s.innerHTML =
-      o +
+      path(dark, '#071133') +
+      path(asleepInDark, COLORS[0]) +
+      path(light, '#5d5638') +
+      path(asleepInLight, '#ffd23f') +
       MONTHS_SHORT.map((m, i) =>
         W > 560 || i % 2 === 0 ? `<text x="${firstDayOf(i) * g}" y="372">${m}</text>` : '',
       ).join('');
