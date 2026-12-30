@@ -68,6 +68,7 @@ const ART = [
     medium: 'charcoal, cardstock',
     year: '2024',
     alt: 'Many hands grip and push at a man’s face. Two hands extend past the bottom edge of the paper.',
+    hidden: true,
   },
   {
     file: 'art/drowning-in-work.jpg',
