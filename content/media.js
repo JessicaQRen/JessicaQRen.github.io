@@ -1,4 +1,4 @@
-// MEDIA CONSUMED. Changes often: by hand, from the admin page, or from the tracker (README.md, "Media consumed").
+// MEDIA CONSUMED. Changes often: by hand, from the admin page, or from the tracker (admin/README.md, "Media consumed").
 // The pictures are listed in covers.js.
 
 // The last day the list covers, for the sentence at the top of the page

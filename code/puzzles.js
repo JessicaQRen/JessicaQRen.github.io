@@ -846,7 +846,10 @@
     box.innerHTML = `<div class="w"><svg viewBox="0 0 300 300"><defs><pattern id="pg" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="4.5" cy="4.5" r="3.1" fill="var(--yellow)"/></pattern></defs><path d="M40 270c6-44 40-62 110-62s104 18 110 62Z" fill="url(#pg)"/><ellipse cx="150" cy="130" rx="68" ry="86" fill="var(--yellow)"/><g class="hand" role="button" tabindex="0" aria-label="Hand" transform="translate(150 140) scale(0.8925) translate(-150 -140)"><g fill="var(--red)" stroke="var(--blue)" stroke-width="6"><rect x="94" y="62" width="27" height="100" rx="13.5"/><rect x="122" y="46" width="27" height="112" rx="13.5"/><rect x="150" y="50" width="27" height="110" rx="13.5"/><rect x="178" y="70" width="25" height="92" rx="12.5"/><rect x="196" y="128" width="27" height="76" rx="13.5" transform="rotate(38 209 166)"/><path d="M94 140h109v52q0 40-32 46v48h-46v-48q-31-8-31-46Z"/></g><path d="M97 134h103v26H97z" fill="var(--red)"/><path d="M186 196l37-47.4" stroke="var(--red)" stroke-width="21" stroke-linecap="round"/></g><path d="M14 60V14h46M240 14h46v46M286 240v46h-46M60 286H14v-46" fill="none" stroke="#fff" stroke-width="9"/></svg><div><h1 tabindex="-1">Face verification required</h1><p>Text me a selfie with your hand over your face.</p></div></div>`;
     const hand = box.querySelector('.hand');
     hand.onclick = openPuzzles;
-    hand.onkeydown = (event) => event.key === 'Enter' && openPuzzles();
+    // No value is given back, because false would also stop Tab from leaving the hand
+    hand.onkeydown = (event) => {
+      if (event.key === 'Enter') openPuzzles();
+    };
   };
 
   // Selecting the hand opens the puzzles, or the ending once all are solved.

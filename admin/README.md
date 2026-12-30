@@ -34,10 +34,12 @@ You can change most things on the admin page (https://jessicaqren.github.io/admi
 | Mostly movies | | `projects/movies/movies.html` and `movies-data.js` |
 | Puzzles | | `code/puzzles.js` |
 | Colors and fonts | | `code/site.css` |
+| Page titles and descriptions in search and link previews | | `content/pages.js` |
+| Tab icon, link preview picture | | `favicon.ico` and `apple-touch-icon.png`, `preview.png` |
 
 ## How it works
 
-- `code/site.js` fills the pages from `content` and shows the one named in the address, such as `#art`.
+- `code/site.js` fills the pages from `content` and shows the one named in the address, such as `/art`. While publishing, `scripts/pages.mjs` makes a copy of `index.html` for each address, with its own title and description from `content/pages.js`.
 - In `code`, a page's script and look share a name: `guestbook.js` and `guestbook.css`. `code/visits.js` counts visits.
 - `admin` is the admin page. `site-file.js` reads and changes `content`, `tracker.js` reads the tracker, and `github.js` saves.
 - `scripts/update.mjs` is the daily update, and `scripts/check.mjs` is the check before publishing. `.github/workflows` runs them.
@@ -48,7 +50,7 @@ To see the site on your computer before saving, run `python3 -m http.server` in 
 
 ## Setting it up
 
-Steps 1 to 4 put the site live. Steps 5 to 7 are automatic updates, which can wait. Each one is separate.
+Steps 1 to 4 put the site live, and were done on December 29, 2026. Steps 5 to 7 are automatic updates, which can wait. Each one is separate.
 
 ### 1. Put the site on GitHub
 1. Install GitHub Desktop from https://desktop.github.com and sign in.
@@ -76,7 +78,7 @@ Do this before you share the site. Until then, the Guestbook says that its entri
 6. Sign the Guestbook with an image, reload, then delete the entry from the admin page.
 7. Open the site in a private window, look at a few pages, then check **Visitors** on the admin page.
 
-To see when a link you sent is opened, add a name to it before any `#`: `https://jessicaqren.github.io/?from=cornell-lab#research`.
+To see when a link you sent is opened, add a name to it: `https://jessicaqren.github.io/research?from=cornell-lab`.
 
 ### 5. Listening on Now, from Spotify
 Puts your last three songs under Listening on Now, and leaves the podcast. Needs Spotify Premium. On the admin page, open **Updates** and follow **Connect Spotify**. Then turn it on and choose **Run now**. Spotify ends the sign-in after six months, so repeat this twice a year.

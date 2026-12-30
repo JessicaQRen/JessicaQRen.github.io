@@ -514,6 +514,7 @@
     const h = +find('#sleep-cutoff').value;
     const s = ALL_DAYLIGHT_SLEPT - ALL_DAYS.reduce((x, d) => x + daylightSlept(d, h), 0);
     find('#sleep-cutoff-label').textContent = hourLabel(h);
+    find('#sleep-cutoff').setAttribute('aria-valuetext', hourLabel(h));
     find('#sleep-result').textContent =
       `${Math.round(s)} hours of light back, about ${Math.round((s / ALL_DAYS.length) * 60)} minutes a day.`;
   };

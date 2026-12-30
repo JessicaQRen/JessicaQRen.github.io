@@ -1,5 +1,5 @@
 // Reads media out of a time tracker, for Media consumed. The admin page uses it for pasted rows, and
-// scripts/update.mjs for the daily import. README.md, "The tracker", shows the layouts it understands.
+// scripts/update.mjs for the daily import. admin/README.md, "The tracker", shows the layouts it understands.
 import * as site from './site-file.js';
 
 // ---------- Rows ----------

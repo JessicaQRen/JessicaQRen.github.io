@@ -81,6 +81,10 @@ button {
   outline: 4px solid var(--red);
   outline-offset: 3px;
 }
+/* Red is hard to see on dark blue */
+.foot :focus-visible {
+  outline-color: var(--yellow);
+}
 h1:focus,
 #now-title:focus {
   outline: 0;

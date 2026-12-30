@@ -18,6 +18,9 @@ body.starry {
 .starry .top a[aria-current] {
   text-decoration-color: var(--yellow);
 }
+.starry .top :focus-visible {
+  outline-color: var(--yellow);
+}
 /* White here, because dark blue would be lost on the dark header */
 .starry .top .now-button {
   background: #fff;

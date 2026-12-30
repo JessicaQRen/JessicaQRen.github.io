@@ -787,7 +787,7 @@ const showGuestbook = () => {
       el(
         'p',
         {},
-        'Not connected yet. README.md has the steps for Firebase, which stores the entries. Then paste its two values here. Both are meant to be public.',
+        'Not connected yet. admin/README.md has the steps for Firebase, which stores the entries. Then paste its two values here. Both are meant to be public.',
       ),
       connection,
     ];
@@ -875,8 +875,8 @@ const pageTitle = (id) => {
   if (Object.hasOwn(HOUR_PARTS, id)) return `${pageTitle('hours')}: ${HOUR_PARTS[id]}`;
   return Object.hasOwn(SITE_PAGES, id) ? SITE_PAGES[id] : `/${id} (no such page now)`;
 };
-// Mostly Movies scrolls inside a frame, so how far down people got isn't known there
-const hasDepth = (id) => id !== 'mostly-movies';
+// Mostly Movies scrolls inside a frame, and Now covers another page, so how far down people got isn't known there
+const hasDepth = (id) => !['mostly-movies', 'now'].includes(id);
 
 const duration = (seconds) => {
   const whole = Math.round(seconds);
@@ -1382,7 +1382,7 @@ const showThoughts = () =>
       },
     ],
     blank: () => ({ id: '', title: '', date: longDate(), line: '', text: '' }),
-    line: (thought) => [thought.date, `#${thought.id}`].filter(Boolean).join(', '),
+    line: (thought) => [thought.date, `/${thought.id}`].filter(Boolean).join(', '),
     // The link is made from the title once, so later edits don't break links people saved
     prepare: (thought, isNew) => {
       if (!isNew) return;
@@ -1949,7 +1949,7 @@ const showSignIn = () => {
   });
   page.replaceChildren(
     el('h1', {}, 'Admin'),
-    el('p', {}, 'First time on this device. README.md explains how to make the GitHub key.'),
+    el('p', {}, 'First time on this device. admin/README.md explains how to make the GitHub key.'),
     form(
       { className: 'narrow' },
       attempt(() => github.createVault(password.value, { github: key.value.trim() })),
