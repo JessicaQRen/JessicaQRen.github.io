@@ -1,6 +1,6 @@
 // THE LISTS UNDER RESEARCH AND PROJECTS. Changes occasionally. Shown in this order.
 // - section is 'research' or 'projects'.
-// - id is the end of its link (#dreamai2).
+// - id is the end of its address (/dreamai2).
 // - text, art, and poster are optional. text has one paragraph per line, and "- " starts a bullet.
 //   art is a picture file, and poster is a wide picture under the header, in two sizes.
 // - The pages of the hour project and Mostly Movies are in the projects folder. Their words are in index.html

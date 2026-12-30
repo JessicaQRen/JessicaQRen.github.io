@@ -13,6 +13,11 @@ sections, the Guestbook's form, the Now pop-up's note, and all the text of "A Ye
       name="description"
       content="Personal website of Jessica Q. Ren, a mechanical engineering student: résumé, research, a project on a year of logged hours, film ratings, art, thoughts, media consumed, logic puzzles, and a guestbook where visitors leave a name with a message or picture."
     />
+    <meta property="og:title" content="Jessica Q. Ren" />
+    <meta
+      property="og:description"
+      content="Personal website of Jessica Q. Ren, a mechanical engineering student."
+    />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Tinos:wght@400;700&display=swap"
@@ -27,10 +32,10 @@ sections, the Guestbook's form, the Now pop-up's note, and all the text of "A Ye
   </head>
   <body>
     <header class="w top">
-      <a href="#home">Jessica Q. Ren</a>
+      <a href="/">Jessica Q. Ren</a>
       <nav aria-label="Main">
-        <a href="#research">Research</a><a href="#projects">Projects</a><a href="#personal">Personal</a
-        ><a class="now-button" href="#now">Now</a>
+        <a href="/research">Research</a><a href="/projects">Projects</a><a href="/personal">Personal</a
+        ><a class="now-button" href="/now">Now</a>
       </nav>
     </header>
 
@@ -42,24 +47,24 @@ sections, the Guestbook's form, the Now pop-up's note, and all the text of "A Ye
             <h1 tabindex="-1" data-shadow="Jessica Q. Ren">Jessica Q. Ren</h1>
             <div class="intro-row">
               <p>I’m a first-year in mechanical engineering at Cornell University.</p>
-              <a class="now-button" href="#now">Now</a>
+              <a class="now-button" href="/now">Now</a>
             </div>
             <nav class="section-links" aria-label="Sections">
               <section>
-                <h2><a href="#research">Research</a></h2>
+                <h2><a href="/research">Research</a></h2>
                 <ul data-links-to="research"></ul>
               </section>
               <section>
-                <h2><a href="#projects">Projects</a></h2>
+                <h2><a href="/projects">Projects</a></h2>
                 <ul data-links-to="projects"></ul>
               </section>
               <section>
-                <h2><a href="#personal">Personal</a></h2>
+                <h2><a href="/personal">Personal</a></h2>
                 <ul>
-                  <li><a href="#guestbook">Guestbook</a></li>
-                  <li><a href="#thoughts">Thoughts</a></li>
-                  <li><a href="#media">Media Consumed</a></li>
-                  <li><a href="#ppp">PPP (Password Protected Puzzles)</a></li>
+                  <li><a href="/guestbook">Guestbook</a></li>
+                  <li><a href="/thoughts">Thoughts</a></li>
+                  <li><a href="/media">Media Consumed</a></li>
+                  <li><a href="/ppp">PPP (Password Protected Puzzles)</a></li>
                 </ul>
               </section>
             </nav>
@@ -91,16 +96,16 @@ sections, the Guestbook's form, the Now pop-up's note, and all the text of "A Ye
           <h1 tabindex="-1">Personal</h1>
           <nav class="list" aria-label="Personal sections">
             <div>
-              <h2><a href="#guestbook">Guestbook</a></h2>
+              <h2><a href="/guestbook">Guestbook</a></h2>
             </div>
             <div>
-              <h2><a href="#thoughts">Thoughts</a></h2>
+              <h2><a href="/thoughts">Thoughts</a></h2>
             </div>
             <div>
-              <h2><a href="#media">Media Consumed</a></h2>
+              <h2><a href="/media">Media Consumed</a></h2>
             </div>
             <div>
-              <h2><a href="#ppp">PPP (Password Protected Puzzles)</a></h2>
+              <h2><a href="/ppp">PPP (Password Protected Puzzles)</a></h2>
             </div>
           </nav>
         </div>
@@ -108,7 +113,7 @@ sections, the Guestbook's form, the Now pop-up's note, and all the text of "A Ye
 
       <section data-page="art" hidden>
         <div class="col page">
-          <p class="up"><a href="#thoughts">Thoughts</a></p>
+          <p class="up"><a href="/thoughts">Thoughts</a></p>
           <h1 tabindex="-1">Art</h1>
           <div class="works" id="works"></div>
         </div>
@@ -120,7 +125,7 @@ sections, the Guestbook's form, the Now pop-up's note, and all the text of "A Ye
           <div class="list" id="posts"></div>
           <div class="list">
             <div>
-              <h2><a href="#art">Art</a></h2>
+              <h2><a href="/art">Art</a></h2>
             </div>
           </div>
           <p class="list-end">No other thoughts.</p>
@@ -469,7 +474,7 @@ sections, the Guestbook's form, the Now pop-up's note, and all the text of "A Ye
       <!-- One thought, one project, Mostly Movies -->
       <section data-page="post" hidden>
         <div class="col page">
-          <p class="up"><a href="#thoughts">Thoughts</a></p>
+          <p class="up"><a href="/thoughts">Thoughts</a></p>
           <div id="post"></div>
         </div>
       </section>
@@ -509,6 +514,7 @@ sections, the Guestbook's form, the Now pop-up's note, and all the text of "A Ye
     <script src="content/thoughts.js"></script>
     <script src="content/resume.js"></script>
     <script src="content/projects.js"></script>
+    <script src="content/pages.js"></script>
     <script src="content/art.js"></script>
     <script src="content/settings.js"></script>
     <!-- How it works -->

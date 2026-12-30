@@ -90,8 +90,7 @@
       }).catch(() => {});
     };
 
-    const pageName = () =>
-      short(location.hash.slice(1) || (location.pathname.endsWith('/now') ? 'now' : 'home'));
+    const pageName = () => short(location.hash.slice(1) || location.pathname.slice(1) || 'home');
     let page = pageName();
     let seconds = 0;
     let depth = 0;
@@ -123,7 +122,7 @@
       if (document.visibilityState === 'hidden') leave();
       else since = performance.now();
     });
-    addEventListener('hashchange', () => {
+    addEventListener('pagechange', () => {
       leave();
       open();
     });

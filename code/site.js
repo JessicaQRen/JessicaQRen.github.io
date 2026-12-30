@@ -1,4 +1,4 @@
-// Fills the pages from the content folder, and shows the page named in the address (#art, #dreamai2, ...).
+// Fills the pages from the content folder, and shows the page named in the address (/art, /dreamai2, ...).
 // The Guestbook, the puzzles and the large projects have their own files.
 {
   const find = (selector) => document.querySelector(selector);
@@ -7,9 +7,34 @@
   const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => SAFE[c]);
   const lines = (text) => text.trim().split('\n').filter(Boolean);
 
+  // ---------- Addresses ----------
+  // Every page is index.html: scripts/pages.mjs makes a copy for each address, and this file shows the right part.
+  // The parts of the hour project keep a # (/hours#sleep), because they are places on one page.
+  const PARTS = findAll('.part-links a').map((a) => a.hash.slice(1));
+  const isPage = (name) => Boolean(PAGES[name]) || [...PROJECTS, ...THOUGHTS].some(({ id }) => id === name);
+  const addressOf = (name) => (name === 'home' ? '/' : PARTS.includes(name) ? `/hours#${name}` : `/${name}`);
+  // "media" for /media, /media/ and /media.html, and "home" for the front page
+  const pageAt = (path) => path.replace(/^\/|(\/|\.html|\/index\.html)$/g, '').replace(/^(index)?$/, 'home');
+
+  // Links sent before December 30, 2026 look like /#media, and still work. This also drops a slash at the end.
+  const tidyAddress = () => {
+    const name = location.hash.slice(1);
+    const isOld =
+      name === 'home' || isPage(name) || (PARTS.includes(name) && pageAt(location.pathname) !== 'hours');
+    const tidy = isOld ? addressOf(name) : addressOf(pageAt(location.pathname)) + location.hash;
+    const [path, hash = ''] = tidy.split('#');
+    const address = path + location.search + (hash && `#${hash}`);
+    if (address !== location.pathname + location.search + location.hash)
+      history.replaceState(history.state, '', address);
+  };
+  tidyAddress(); // First, because the pictures below are found from the address
+
   // [words](#page) or [words](https://...) becomes a link.
   const withLinks = (text) =>
-    escapeHtml(text).replace(/\[([^\]]+)\]\((#[\w-]+|https:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>');
+    escapeHtml(text).replace(
+      /\[([^\]]+)\]\((?:#([\w-]+)|(https:\/\/[^\s)]+))\)/g,
+      (_, words, page, url) => `<a href="${url || addressOf(page)}">${words}</a>`,
+    );
 
   // One paragraph per line; lines that start with "- " become a list, and "# " starts a heading.
   const paragraphs = (text) =>
@@ -72,7 +97,7 @@
   });
 
   // ---------- Lists ----------
-  const link = (item) => `<a href="#${item.id}">${escapeHtml(item.title)}</a>`;
+  const link = (item) => `<a href="${addressOf(item.id)}">${escapeHtml(item.title)}</a>`;
   const listItem = (item) =>
     `<div><h2>${link(item)}</h2>${item.date ? `<span class="meta">${escapeHtml(item.date)}</span>` : ''}${item.line ? `<p>${escapeHtml(item.line)}</p>` : ''}</div>`;
 
@@ -150,24 +175,18 @@
     );
   };
   // While it is open, the address ends in /now. Closing it, or going back, returns to the page's own address.
-  // now.html answers when someone opens or reloads that address.
-  const isNow = () => location.pathname.endsWith('/now') && !location.hash;
+  const isNow = () => pageAt(location.pathname) === 'now';
   const openNow = () => {
     popup.showModal();
-    history.pushState({ isOverPage: true }, '', 'now');
+    history.pushState({ isOverPage: true }, '', '/now');
   };
   popup.addEventListener('close', () => {
     if (!isNow()) return;
     if (history.state?.isOverPage) history.back();
-    else history.replaceState(null, '', './');
+    else history.replaceState(null, '', '/');
   });
   document.addEventListener('click', (event) => {
-    if (event.target.closest('a[href="#now"]')) {
-      event.preventDefault();
-      openNow();
-    } else if (event.target === popup && isOutside(event)) {
-      popup.close();
-    }
+    if (event.target === popup && isOutside(event)) popup.close();
   });
 
   // ---------- Media Consumed ----------
@@ -230,26 +249,10 @@
   }
 
   // ---------- Pages ----------
-  const TITLES = {
-    research: 'Research',
-    projects: 'Projects',
-    personal: 'Personal',
-    art: 'Art',
-    thoughts: 'Thoughts',
-    media: 'Media Consumed',
-    ppp: 'PPP (Password Protected Puzzles)',
-    guestbook: 'Guestbook',
-    hours: 'A Year, Hour by Hour',
-    'mostly-movies': 'Mostly Movies',
-  };
-  // Links that open the hour project at one of its parts
-  const PARTS = findAll('.part-links a').map((a) => a.hash.slice(1));
-
-  const address = () => location.hash.slice(1);
-
   // squares.js also calls this once everything has its final height.
   window.scrollToPart = () => {
-    if (PARTS.includes(address())) document.getElementById('s-' + address()).scrollIntoView();
+    const part = location.hash.slice(1);
+    if (pageName === 'hours' && PARTS.includes(part)) document.getElementById('s-' + part).scrollIntoView();
   };
 
   const posterImage = ({ small, large, alt }) =>
@@ -276,17 +279,16 @@
   };
 
   let pageName; // The page on screen, which stays the same under the Now pop-up
-  const showPage = (isFirst) => {
-    const name = address();
-    pageName = name === 'now' ? '' : name;
-    const isPart = PARTS.includes(name);
+  // For the files that have a page of their own. It doesn't count while the Now pop-up covers it.
+  window.isOnPage = (name) => pageName === name && !popup.open;
+
+  const showPage = (name, isFirst) => {
+    pageName = name;
     const project = PROJECTS.find((p) => p.id === name && (p.text || p.poster));
     const thought = THOUGHTS.find((t) => t.id === name);
 
-    let page = 'home';
+    let page = isPage(name) ? name : 'home';
     let tab = '';
-    if (isPart) page = 'hours';
-    else if (TITLES[name]) page = name;
     if (project) {
       page = 'project';
       tab = project.section;
@@ -306,10 +308,6 @@
     enlarge(false);
     popup.close();
     viewer.close();
-    if (name === 'now') {
-      history.replaceState(null, '', `now${location.search}`);
-      popup.showModal();
-    }
     find('#slot').innerHTML =
       page === 'mostly-movies'
         ? '<iframe id="frame" title="Mostly Movies" src="projects/movies/movies.html"></iframe>'
@@ -320,32 +318,61 @@
     for (const bar of findAll('.top, .foot')) bar.hidden = page === 'home';
     measureHeader();
     for (const a of findAll('.top nav a')) {
-      if (a.hash === '#' + tab) a.setAttribute('aria-current', 'page');
+      if (a.pathname === '/' + tab) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     }
-    const title = (project || thought)?.title || TITLES[page];
+    const { title } =
+      [...PROJECTS, ...THOUGHTS].find(({ id }) => id === page || id === name) || PAGES[page] || {};
     document.title = title ? `${title} | Jessica Q. Ren` : 'Jessica Q. Ren';
 
-    if (isPart) {
-      scrollToPart();
-    } else if (!isFirst) {
+    if (!isFirst) {
       scrollTo(0, 0);
       find(`[data-page="${page}"] h1`)?.focus({ preventScroll: true });
     }
+    scrollToPart();
   };
   // The pinned header's height, for everything that sticks below it
   const header = find('.top');
   const measureHeader = () => document.documentElement.style.setProperty('--top', header.offsetHeight + 'px');
   new ResizeObserver(measureHeader).observe(header);
 
-  addEventListener('popstate', () => {
-    if (!isNow()) popup.close();
-    else if (!popup.open) popup.showModal();
+  // Shows whatever the address names. The other files listen for "pagechange".
+  let place; // The page and part on screen, which stay the same under the Now pop-up
+  const followAddress = (isFirst) => {
+    tidyAddress();
+    if (isNow()) {
+      if (isFirst) showPage('home', true);
+      place ??= 'home';
+      if (!popup.open) popup.showModal();
+      return;
+    }
+    popup.close();
+    const name = pageAt(location.pathname);
+    const newPlace = name + location.hash;
+    if (newPlace === place) return;
+    place = newPlace;
+    if (name === pageName) scrollToPart();
+    else showPage(name, isFirst);
+    if (!isFirst) dispatchEvent(new Event('pagechange'));
+  };
+
+  // A link to a page of this site changes the address without loading everything again. Links that open a new tab,
+  // and links to a part of the page on screen, are left to the browser.
+  document.addEventListener('click', (event) => {
+    const a = event.target.closest('a[href]');
+    if (!a || event.defaultPrevented || event.button || a.target || a.origin !== location.origin) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const name = pageAt(a.pathname);
+    if (a.getAttribute('href').startsWith('#') || !(name === 'home' || isPage(name))) return;
+    event.preventDefault();
+    if (name === 'now') {
+      if (!popup.open) openNow();
+      return;
+    }
+    if (a.href !== location.href) history.pushState(null, '', a.href);
+    followAddress(false);
   });
-  addEventListener('hashchange', (event) => {
-    // Opening or closing the Now pop-up leaves the page under it as it was
-    if (isNow() || address() === pageName) event.stopImmediatePropagation();
-    else showPage(false);
-  });
-  showPage(true);
+  addEventListener('popstate', () => followAddress(false));
+  addEventListener('hashchange', () => followAddress(false));
+  followAddress(true);
 }

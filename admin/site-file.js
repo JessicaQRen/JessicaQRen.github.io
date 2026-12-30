@@ -268,7 +268,7 @@ export const setRecommended = (files, title, on) => {
 
 // The last part of each address. A thought or project can't use one of these.
 export const PAGE_NAMES =
-  'home now research projects personal art thoughts media ppp guestbook hours mostly-movies the-log story-year activities average-day sleep relationships dictionary a-year-ago'.split(
+  'home index admin code content covers now research projects personal art thoughts media ppp guestbook hours mostly-movies the-log story-year activities average-day sleep relationships dictionary a-year-ago'.split(
     ' ',
   );
 
@@ -277,6 +277,7 @@ export const PAGE_NAMES =
 const REQUIRED = [
   'index.html',
   'code/site.js',
+  'content/pages.js',
   'code/site.css',
   'projects/hours/hours-data.js',
   'projects/movies/movies.html',
@@ -330,10 +331,10 @@ export const check = (files, paths, today = new Date()) => {
   }
   const ids = [...site.PROJECTS, ...site.THOUGHTS].map((page) => page.id);
   for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i)))
-    problems.push(`Two pages use the link #${id}`);
+    problems.push(`Two pages use the address /${id}`);
   for (const { id } of site.THOUGHTS)
     if (!/^[a-z0-9-]+$/.test(id) || PAGE_NAMES.includes(id))
-      problems.push(`A thought can't use the link #${id}`);
+      problems.push(`A thought can't use the address /${id}`);
   for (const file of paths)
     if (/^(covers|art)\//.test(file) && !used.has(file)) notes.push(`${file} is not used anywhere`);
 

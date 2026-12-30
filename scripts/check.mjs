@@ -1,6 +1,8 @@
 // Checks the site before it is published. A problem stops publishing, so the last good version stays up.
+// While publishing on GitHub, or with --pages, it then makes the file for each page (pages.mjs).
 // "node scripts/check.mjs --links" also opens every outside link; that runs weekly.
 import { readFile, readdir } from 'node:fs/promises';
+import { makePages } from './pages.mjs';
 import { check, CONTENT_FILES, readAll } from '../admin/site-file.js';
 
 const files = new Set(
@@ -45,6 +47,9 @@ if (process.argv.includes('--links') && !problems.length) {
     if ([404, 410, 'address not found'].includes(status)) problems.push(`Broken link (${status}): ${link}`);
   }
 }
+
+if ((process.env.GITHUB_ACTIONS || process.argv.includes('--pages')) && !problems.length)
+  console.log(`${await makePages(readAll(content))} pages made`);
 
 for (const note of notes) console.log(`Note: ${note}`);
 for (const problem of problems) console.log(`::error::${problem}`);

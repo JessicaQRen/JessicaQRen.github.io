@@ -13,7 +13,7 @@
 // `,
 //   },
 //
-// id is the end of its link (#short-name), so give each one its own, and don't change it after sharing it.
+// id is the end of its address (/short-name), so give each one its own, and don't change it after sharing it.
 const THOUGHTS = [
   {
     id: 'on-the-website',

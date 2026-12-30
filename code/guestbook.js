@@ -299,8 +299,8 @@
   // Entries load the first time the page is opened.
   const openPage = () => {
     viewer.close();
-    if (location.hash === '#guestbook' && !isLoaded) showEntries(0);
+    if (isOnPage('guestbook') && !isLoaded) showEntries(0);
   };
-  addEventListener('hashchange', openPage);
+  addEventListener('pagechange', openPage);
   openPage();
 }

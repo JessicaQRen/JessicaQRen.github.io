@@ -952,7 +952,7 @@
     save();
     if (allSolved()) {
       setTimeout(() => {
-        if (location.hash === '#ppp' && screen === 'games') {
+        if (isOnPage('ppp') && screen === 'games') {
           showArticle();
         }
       }, 700);
@@ -1165,7 +1165,7 @@
   };
 
   addEventListener('keydown', (event) => {
-    if (location.hash !== '#ppp') {
+    if (!isOnPage('ppp')) {
       return;
     }
     const { key } = event;
@@ -1212,7 +1212,7 @@
   });
 
   const onOpen = () => {
-    if (location.hash === '#ppp') {
+    if (isOnPage('ppp')) {
       lastKeys = [];
       forgetSelections();
       showGate();
@@ -1222,6 +1222,6 @@
       box.innerHTML = '';
     }
   };
-  addEventListener('hashchange', onOpen);
+  addEventListener('pagechange', onOpen);
   onOpen();
 }
