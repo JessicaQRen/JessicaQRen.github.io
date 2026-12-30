@@ -90,7 +90,8 @@
       }).catch(() => {});
     };
 
-    const pageName = () => short(location.hash.slice(1) || 'home');
+    const pageName = () =>
+      short(location.hash.slice(1) || (location.pathname.endsWith('/now') ? 'now' : 'home'));
     let page = pageName();
     let seconds = 0;
     let depth = 0;

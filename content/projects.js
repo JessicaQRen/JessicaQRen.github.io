@@ -3,7 +3,7 @@
 // - id is the end of its link (#dreamai2).
 // - text, art, and poster are optional. text has one paragraph per line, and "- " starts a bullet.
 //   art is a picture file, and poster is a wide picture under the header, in two sizes.
-// - The pages of the hour project and Mostly movies are in the projects folder. Their words are in index.html
+// - The pages of the hour project and Mostly Movies are in the projects folder. Their words are in index.html
 //   (the hour project) and projects/movies/movies.html.
 const PROJECTS = [
   {
@@ -26,14 +26,14 @@ const PROJECTS = [
   {
     id: 'hours',
     section: 'projects',
-    title: 'A year, hour by hour',
+    title: 'A Year, Hour by Hour',
     date: 'Jan 2027',
     line: 'I logged what I did every hour of 2026, from high school to college: 8,687 hours across ten categories.',
   },
   {
     id: 'mostly-movies',
     section: 'projects',
-    title: 'Mostly movies',
+    title: 'Mostly Movies',
     date: 'Dec 2026',
     line: '556 films, one “critic.” Every rating I have given on Letterboxd.',
   },

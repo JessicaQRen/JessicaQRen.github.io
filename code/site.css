@@ -102,6 +102,26 @@ h1:focus,
 .btn:hover {
   background: var(--deep);
 }
+/* The Now button, the same on the front page and in the header of every other page */
+.now-button,
+.top .now-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 18px;
+  background: var(--blue);
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: none;
+}
+.now-button:hover,
+.top .now-button:hover {
+  background: var(--paper);
+  color: var(--red);
+  text-decoration: none;
+  box-shadow: inset 0 0 0 3px var(--blue);
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -137,6 +157,7 @@ html {
 .top nav {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0 24px;
 }
 .top a {
@@ -152,10 +173,15 @@ html {
   text-decoration-color: var(--red);
 }
 
-/* Shorter on phones, where it takes two lines */
+/* Shorter on phones, where it takes two lines: the name with the Now button at its right, then the sections */
 @media (max-width: 560px) {
   .top {
     padding-block: 4px;
+  }
+  .top .now-button {
+    position: absolute;
+    top: 4px;
+    right: max(16px, 4vw);
   }
   .top a {
     min-height: 40px;

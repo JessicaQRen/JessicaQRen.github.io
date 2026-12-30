@@ -17,7 +17,7 @@
 const THOUGHTS = [
   {
     id: 'on-the-website',
-    title: 'On the website',
+    title: 'On the Website',
     date: 'December 28, 2026',
     text: `It is currently UNFINISHED. All comments, compliments, and critiques are welcome (via [Guestbook](#guestbook)).`,
   },

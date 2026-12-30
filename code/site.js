@@ -149,16 +149,28 @@
       event.clientY > box.bottom
     );
   };
+  // While it is open, the address ends in /now. Closing it, or going back, returns to the page's own address.
+  // now.html answers when someone opens or reloads that address.
+  const isNow = () => location.pathname.endsWith('/now') && !location.hash;
+  const openNow = () => {
+    popup.showModal();
+    history.pushState({ isOverPage: true }, '', 'now');
+  };
+  popup.addEventListener('close', () => {
+    if (!isNow()) return;
+    if (history.state?.isOverPage) history.back();
+    else history.replaceState(null, '', './');
+  });
   document.addEventListener('click', (event) => {
     if (event.target.closest('a[href="#now"]')) {
       event.preventDefault();
-      popup.showModal();
+      openNow();
     } else if (event.target === popup && isOutside(event)) {
       popup.close();
     }
   });
 
-  // ---------- Media consumed ----------
+  // ---------- Media Consumed ----------
   const withoutSeason = (title) => title.replace(/ S[\d.]+$/, '');
   const coverFile = (title) => COVERS[title] || COVERS[withoutSeason(title)];
   const recommended = new Set(RECOMMENDED.split(';').map((title) => title.trim()));
@@ -224,11 +236,11 @@
     personal: 'Personal',
     art: 'Art',
     thoughts: 'Thoughts',
-    media: 'Media consumed',
+    media: 'Media Consumed',
     ppp: 'PPP (Password Protected Puzzles)',
     guestbook: 'Guestbook',
-    hours: 'A year, hour by hour',
-    'mostly-movies': 'Mostly movies',
+    hours: 'A Year, Hour by Hour',
+    'mostly-movies': 'Mostly Movies',
   };
   // Links that open the hour project at one of its parts
   const PARTS = findAll('.part-links a').map((a) => a.hash.slice(1));
@@ -263,8 +275,10 @@
       `<h1 tabindex="-1">${escapeHtml(thought.title)}</h1>${thought.date ? `<p class="meta">${escapeHtml(thought.date)}</p>` : ''}${paragraphs(thought.text)}`;
   };
 
+  let pageName; // The page on screen, which stays the same under the Now pop-up
   const showPage = (isFirst) => {
     const name = address();
+    pageName = name === 'now' ? '' : name;
     const isPart = PARTS.includes(name);
     const project = PROJECTS.find((p) => p.id === name && (p.text || p.poster));
     const thought = THOUGHTS.find((t) => t.id === name);
@@ -292,10 +306,13 @@
     enlarge(false);
     popup.close();
     viewer.close();
-    if (name === 'now') popup.showModal();
+    if (name === 'now') {
+      history.replaceState(null, '', `now${location.search}`);
+      popup.showModal();
+    }
     find('#slot').innerHTML =
       page === 'mostly-movies'
-        ? '<iframe id="frame" title="Mostly movies" src="projects/movies/movies.html"></iframe>'
+        ? '<iframe id="frame" title="Mostly Movies" src="projects/movies/movies.html"></iframe>'
         : '';
     for (const section of findAll('[data-page]')) section.hidden = section.dataset.page !== page;
     document.body.classList.toggle('night', page === 'hours');
@@ -321,6 +338,14 @@
   const measureHeader = () => document.documentElement.style.setProperty('--top', header.offsetHeight + 'px');
   new ResizeObserver(measureHeader).observe(header);
 
-  addEventListener('hashchange', () => showPage(false));
+  addEventListener('popstate', () => {
+    if (!isNow()) popup.close();
+    else if (!popup.open) popup.showModal();
+  });
+  addEventListener('hashchange', (event) => {
+    // Opening or closing the Now pop-up leaves the page under it as it was
+    if (isNow() || address() === pageName) event.stopImmediatePropagation();
+    else showPage(false);
+  });
   showPage(true);
 }
