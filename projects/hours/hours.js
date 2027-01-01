@@ -674,6 +674,13 @@
   // ---------- Links to the parts: mark the part being read
   const PART_LINKS = [...document.querySelectorAll('.part-links a:not([hidden])')];
 
+  // The height of these links, which take two lines on phones, for the squares pinned below them (phone.css)
+  const partLinks = document.querySelector('.part-links');
+  new ResizeObserver(() => {
+    if (partLinks.offsetHeight)
+      document.documentElement.style.setProperty('--links', partLinks.offsetHeight + 'px');
+  }).observe(partLinks);
+
   const markCurrentPart = () => {
     if (!find('[data-page="hours"]').offsetParent) {
       return;

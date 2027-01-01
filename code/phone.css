@@ -222,7 +222,14 @@
   .part {
     scroll-margin-top: 36px;
   }
-  #s-story-year,
+  /* The squares are pinned below those links, whose height hours.js measures */
+  #year-squares .stage {
+    top: var(--links, 78px);
+    height: 46vh;
+  }
+  #s-story-year {
+    scroll-margin-top: calc(46vh + var(--links, 78px));
+  }
   #stripes-heading,
   #pair-buttons {
     scroll-margin-top: 90px;

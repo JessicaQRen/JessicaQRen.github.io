@@ -79,20 +79,8 @@
       }),
   );
   const DRAWN = [...SQUARES, ...COPIES.map((k) => SQUARES[k])];
-  const STEPS = findAll('#year-squares .step');
-  // On a wide screen one pinned chart serves every step. Otherwise each step has a chart of its own, in the text.
-  const isPinned = matchMedia('(min-width: 900px)');
-  const pinnedCanvas = find('#year-canvas');
-  const stepCanvases = STEPS.map((step) => {
-    const c = pinnedCanvas.cloneNode();
-    c.removeAttribute('id');
-    c.className = 'step-canvas';
-    c.setAttribute('aria-label', 'Chart of logged hours: ' + step.querySelector('h2').textContent);
-    step.insertBefore(c, step.querySelector('.small'));
-    return c;
-  });
-  let canvas = pinnedCanvas;
-  let pen = canvas.getContext('2d');
+  const canvas = find('#year-canvas');
+  const pen = canvas.getContext('2d');
   const from = new Float32Array(DRAWN.length * 5);
   const target = new Float32Array(DRAWN.length * 5);
   const shown = new Float32Array(DRAWN.length * 5);
@@ -493,95 +481,42 @@
     }
   };
 
-  const setCanvas = (c, w, h) => {
-    canvas = c;
-    pen = c.getContext('2d');
+  const resize = () => {
+    const r = canvas.parentNode.getBoundingClientRect();
+    const cs = getComputedStyle(canvas.parentNode);
+    const w = Math.round(r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+    const h = Math.round(r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
+    if (w <= 0 || h <= 0 || (w === width && h === height)) {
+      return;
+    }
     width = w;
     height = h;
     const d = Math.min(devicePixelRatio || 1, 2);
-    if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) {
-      c.width = Math.round(w * d);
-      c.height = Math.round(h * d);
-    }
+    canvas.width = width * d;
+    canvas.height = height * d;
+    canvas.style.height = height + 'px';
     pen.setTransform(d, 0, 0, d, 0, 0);
+    goToStep(currentStep, true);
   };
-  const stopAnimation = () => {
-    if (frame) {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      draw(1);
-    }
-  };
-
-  // Each step's own chart waits in the previous step's arrangement, and rearranges once, when it is scrolled to
-  let lastPlayed = 0;
-  const useStepCanvas = (s) => {
-    const c = stepCanvases[s];
-    setCanvas(c, c.clientWidth, c.clientHeight);
-  };
-  const playStep = (s, jump) => {
-    stopAnimation();
-    useStepCanvas(s);
-    goToStep(Math.max(0, s - 1), true);
-    goToStep(s, jump);
-  };
-  const drawStepCanvases = () => {
-    stopAnimation();
-    STEPS.forEach((_, s) => {
-      useStepCanvas(s);
-      goToStep(s <= lastPlayed ? s : s - 1, true);
-    });
-  };
-
-  const resize = () => {
-    const box = isPinned.matches ? pinnedCanvas.parentNode : stepCanvases[0];
-    const cs = getComputedStyle(box);
-    const w = Math.round(box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
-    const h = Math.round(box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
-    if (w <= 0 || h <= 0) {
-      return;
-    }
-    if (!isPinned.matches) {
-      drawStepCanvases();
-    } else if (canvas !== pinnedCanvas || w !== width || h !== height) {
-      stopAnimation();
-      setCanvas(pinnedCanvas, w, h);
-      pinnedCanvas.style.height = h + 'px';
-      goToStep(currentStep, true);
-    }
-    onScroll();
-  };
+  new ResizeObserver(resize).observe(canvas.parentNode);
+  resize();
+  const STEPS = findAll('#year-squares .step');
 
   const onScroll = () => {
     if (!width || !canvas.offsetParent) {
       return;
     }
-    if (isPinned.matches) {
-      let b = 0;
-      STEPS.forEach((e, j) => {
-        if (e.getBoundingClientRect().top < innerHeight * 0.55) {
-          b = j;
-        }
-      });
-      if (b !== currentStep) {
-        goToStep(b);
+    const y = innerWidth >= 900 ? innerHeight * 0.55 : innerHeight * 0.8;
+    let b = 0;
+    STEPS.forEach((e, j) => {
+      if (e.getBoundingClientRect().top < y) {
+        b = j;
       }
-      return;
-    }
-    while (lastPlayed < STEPS.length - 1) {
-      const r = stepCanvases[lastPlayed + 1].getBoundingClientRect();
-      if (r.top + r.height * 0.6 > innerHeight) {
-        break;
-      }
-      lastPlayed++;
-      playStep(lastPlayed, r.bottom < 0);
+    });
+    if (b !== currentStep) {
+      goToStep(b);
     }
   };
-  const resizeWatcher = new ResizeObserver(resize);
-  resizeWatcher.observe(pinnedCanvas.parentNode);
-  resizeWatcher.observe(stepCanvases[0]);
-  // The labels are drawn, so they need the font to have loaded
-  document.fonts.load('700 14px "Atkinson Hyperlegible"').then(() => !isPinned.matches && resize());
   addEventListener('scroll', onScroll, {
     passive: true,
   });
