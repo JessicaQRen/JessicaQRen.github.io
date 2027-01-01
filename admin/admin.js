@@ -648,7 +648,8 @@ const trackerForm = () => {
 };
 
 // ---------- Guestbook ----------
-// Entries are kept in Firebase. Reading is open to anyone; deleting needs Jessica's sign-in.
+// Entries are kept in Firebase. Reading is open to anyone; hiding and deleting need Jessica's sign-in.
+// Hiding moves an entry from the collection "guestbook" to "hidden", which only she can read (firestore.rules).
 
 const MOST_RECORDS = 5000;
 const IMAGE_PATTERN = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
@@ -683,20 +684,24 @@ const firebase = {
     });
     this.token = answer.id_token;
   },
-  async entries(after) {
+  // Newest first. collection is "guestbook" or "hidden".
+  async entries(collection, limit, after) {
     const query = {
-      from: [{ collectionId: 'guestbook' }],
+      from: [{ collectionId: collection }],
       orderBy: [{ field: { fieldPath: 'at' }, direction: 'DESCENDING' }],
-      limit: 13,
+      limit,
     };
     if (after) query.startAt = { values: [{ timestampValue: after }], before: false };
-    const rows = await this.post(`https://firestore.googleapis.com/v1/${this.root()}:runQuery`, {
-      structuredQuery: query,
-    });
+    const rows = await this.post(
+      `https://firestore.googleapis.com/v1/${this.root()}:runQuery`,
+      { structuredQuery: query },
+      collection === 'hidden' ? this.token : '',
+    );
     return rows
       .filter((row) => row.document)
       .map(({ document: { name, fields } }) => ({
         path: name,
+        fields,
         name: fields.name.stringValue,
         text: fields.text.stringValue,
         image: fields.image.stringValue,
@@ -735,16 +740,35 @@ const firebase = {
         ),
       );
   },
+  // Moves an entry to the other collection, unchanged. Both steps happen together or not at all.
+  async move(entry, collection) {
+    const path = `${this.root()}/${collection}/${entry.path.split('/').pop()}`;
+    const reply = await fetch(`https://firestore.googleapis.com/v1/${this.root()}:commit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${this.token}` },
+      body: JSON.stringify({
+        writes: [
+          { update: { name: path, fields: entry.fields }, currentDocument: { exists: false } },
+          { delete: entry.path, currentDocument: { exists: true } },
+        ],
+      }),
+    });
+    this.explain(reply);
+    return { ...entry, path };
+  },
   async remove(path) {
     const reply = await fetch(`https://firestore.googleapis.com/v1/${path}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${this.token}` },
     });
+    this.explain(reply);
+  },
+  explain(reply) {
     if (reply.status === 401) this.token = '';
     if (!reply.ok)
       throw new Error(
         reply.status === 403
-          ? 'Firebase refused. Check that your user ID is in the rules.'
+          ? 'Firebase refused. Check that its rules match firestore.rules, with your user ID.'
           : `Firebase answered ${reply.status}. Reload the page and try again.`,
       );
   },
@@ -798,7 +822,40 @@ const showGuestbook = () => {
   let last;
   const more = button('Older entries', () => loadEntries());
   more.hidden = true;
-  const entryRow = (entry) => {
+  const hiddenList = el('ul', { className: 'list' });
+  const hidden = el(
+    'section',
+    { hidden: true },
+    el('h2', {}, 'Hidden'),
+    el('p', { className: 'quiet' }, 'Only you can see these. Each keeps its date and its place.'),
+    hiddenList,
+    el('h2', {}, 'On the site'),
+  );
+  // Adds a row where its date puts it
+  const putBack = (place, row) =>
+    place.insertBefore(
+      row,
+      [...place.children].find((other) => Date.parse(other.dataset.at) < Date.parse(row.dataset.at)) || null,
+    );
+  const showCounts = () => {
+    hidden.hidden = !hiddenList.children.length;
+    note.textContent = list.children.length ? '' : 'No entries yet.';
+  };
+  const entryRow = (entry, isHidden = false) => {
+    const move = () =>
+      tryTo(async () => {
+        const moved = await firebase.move(entry, isHidden ? 'guestbook' : 'hidden');
+        item.remove();
+        // An entry older than the ones loaded so far comes with "Older entries"
+        if (!isHidden) putBack(hiddenList, entryRow(moved, true));
+        else if (more.hidden || Date.parse(entry.at) > Date.parse(last)) putBack(list, entryRow(moved));
+        showCounts();
+        say(
+          isHidden
+            ? `The entry from ${entry.name} is on the site again.`
+            : `Hid the entry from ${entry.name}. It leaves pages that are already open when they reload.`,
+        );
+      });
     const item = el(
       'li',
       { className: 'entry' },
@@ -806,11 +863,13 @@ const showGuestbook = () => {
         'div',
         { className: 'line' },
         el('div', { className: 'words' }, el('b', {}, entry.name), el('span', {}, moment(entry.at))),
+        firebase.token && button(isHidden ? 'Show again' : 'Hide', move),
         firebase.token &&
           dangerButton('Delete', 'Delete for good?', () =>
             tryTo(async () => {
               await firebase.remove(entry.path);
               item.remove();
+              showCounts();
               say(`Deleted the entry from ${entry.name}.`);
             }),
           ),
@@ -818,28 +877,44 @@ const showGuestbook = () => {
       entry.text && el('p', {}, entry.text),
       IMAGE_PATTERN.test(entry.image) && el('img', { src: entry.image, alt: `Image from ${entry.name}` }),
     );
+    item.dataset.at = entry.at;
     return item;
   };
   const loadEntries = async () => {
     try {
-      const entries = await firebase.entries(last);
-      list.append(...entries.slice(0, 12).map(entryRow));
+      const entries = await firebase.entries('guestbook', 13, last);
+      list.append(...entries.slice(0, 12).map((entry) => entryRow(entry)));
       last = entries[Math.min(entries.length, 12) - 1]?.at;
       more.hidden = entries.length < 13;
-      note.textContent = list.children.length ? '' : 'No entries yet.';
+      showCounts();
     } catch (error) {
       note.textContent = `The entries didn’t load. ${error.message}`;
+    }
+  };
+  const loadHidden = async () => {
+    try {
+      const entries = await firebase.entries('hidden', 200);
+      hiddenList.append(...entries.map((entry) => entryRow(entry, true)));
+      showCounts();
+    } catch (error) {
+      const reason = error.message.includes('403')
+        ? 'Hiding doesn’t work yet: copy the part about hidden entries from firestore.rules into the rules in Firebase.'
+        : `The hidden entries didn’t load. ${error.message}`;
+      signIn.replaceChildren(el('p', { className: 'bad' }, reason));
     }
   };
   const start = async () => {
     await firebase.resume().catch(() => {});
     if (!firebase.token) {
-      signIn.replaceChildren(firebaseForm('Sign in with the user you made in Firebase to delete entries.'));
+      signIn.replaceChildren(
+        firebaseForm('Sign in with the user you made in Firebase to hide or delete entries.'),
+      );
     }
     await loadEntries();
+    if (firebase.token) await loadHidden();
   };
   start();
-  return [title, signIn, note, list, more, el('h2', {}, 'Connection'), connection];
+  return [title, signIn, hidden, note, list, more, el('h2', {}, 'Connection'), connection];
 };
 
 // ---------- Visitors ----------

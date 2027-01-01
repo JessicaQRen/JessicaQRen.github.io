@@ -1,6 +1,6 @@
 // The Guestbook: visitors leave a name with a message, a picture or both, and it shows right away.
 // Entries are kept in the Firebase project named in content/settings.js. Its rules are in firestore.rules.
-// They are deleted from the admin page. The form is in index.html, and the look is in guestbook.css.
+// They are hidden or deleted from the admin page. The form is in index.html, and the look is in guestbook.css.
 {
   const find = (selector) => document.querySelector(selector);
   const form = find('#guest-form');

@@ -9,6 +9,13 @@ service cloud.firestore {
       allow create: if isEntry(request.resource.data);
       allow delete: if isJessica();
     }
+    // Entries hidden on the admin page. Only Jessica can read them or put them back.
+    match /hidden/{entry} {
+      allow read, write: if isJessica();
+    }
+    match /guestbook/{entry} {
+      allow create: if isJessica();
+    }
     // The site adds visits (code/visits.js). Only Jessica can read or delete them.
     match /visits/{record} {
       allow read, delete: if isJessica();

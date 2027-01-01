@@ -11,7 +11,7 @@ You can change most things on the admin page (https://jessicaqren.github.io/admi
 | What | Admin page | File |
 |---|---|---|
 | Now | Now | `content/now.js` |
-| Guestbook entries | Guestbook | Kept in Firebase, not here |
+| Guestbook entries (hide, show again, delete) | Guestbook | Kept in Firebase, not here |
 | Media consumed | Media consumed | `content/media.js`, `content/covers.js`, pictures in `covers` |
 
 ### Somewhat often
