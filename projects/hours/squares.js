@@ -165,21 +165,7 @@
 
   // One day, or the first week with one row a day
 
-  // On phones, the day takes two rows of 12, so that its squares are larger
-  const arrangeHalves = () => {
-    const s = Math.min(width / 12, (height - 70) / 2, 120);
-    const ox = (width - s * 12) / 2;
-    const oy = height / 2 - s;
-    SQUARES.forEach(([d, h], k) =>
-      place(k, ox + (h % 12) * s + s * 0.05, oy + (h < 12 ? 0 : s) + s * 0.05, s * 0.9, s * 0.9, d ? 0 : 1),
-    );
-    [0, 6, 12, 18].forEach((h) =>
-      labels.push([hourLabel(h), ox + (h % 12) * s + 2, h < 12 ? oy - 9 : oy + 2 * s + 20]),
-    );
-  };
-
   const arrangeDays = (rows) => {
-    if (rows === 1 && innerWidth <= 700) return arrangeHalves();
     const half = rows === 1;
     const cols = 24;
     const rw = half ? 1 : 7;

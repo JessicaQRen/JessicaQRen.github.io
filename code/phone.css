@@ -227,10 +227,6 @@
   #pair-buttons {
     scroll-margin-top: 90px;
   }
-  /* The day is in two rows here, so its squares are larger */
-  #year-squares .step:nth-child(2) .step-canvas {
-    height: 140px;
-  }
   .day-chart {
     height: 250px;
   }
