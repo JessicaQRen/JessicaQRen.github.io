@@ -6,6 +6,8 @@
   const SAFE = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
   const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => SAFE[c]);
   const lines = (text) => text.trim().split('\n').filter(Boolean);
+  // The same test as in phone.css: a narrow window, or a phone on its side
+  const isPhone = () => matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)').matches;
 
   // ---------- Addresses ----------
   // Every page is index.html: scripts/pages.mjs makes a copy for each address, and this file shows the right part.
@@ -89,7 +91,7 @@
   };
   sheet.addEventListener('click', (event) => {
     const isReading = event.target.closest('a') || String(getSelection());
-    if (!isReading && (innerWidth > 700 || isLarge())) enlarge(!isLarge());
+    if (!isReading && (!isPhone() || isLarge())) enlarge(!isLarge());
   });
   addEventListener('keydown', (event) => {
     if (event.key === 'Escape') enlarge(false);
@@ -133,12 +135,32 @@
     else image.addEventListener('load', fit);
   }
   // Select a picture to enlarge it. Select it again or press Escape to close it; the arrow keys change it.
+  // On phones there are buttons for that, and a picture that is wider than tall fills the height and scrolls sideways.
   const viewer = find('#work-viewer');
-  let shown = 0;
+  let shown = null; // null while the poster is open
+  const showPicture = (file, alt, words, buttons) => {
+    viewer.innerHTML = `<div class="picture"><img src="${escapeHtml(file)}" alt="${escapeHtml(alt)}"></div>
+      <p>${words}</p>
+      <div class="viewer-buttons only-phone">${buttons}</div>`;
+    const image = viewer.querySelector('img');
+    const fit = () => {
+      const ratio = image.naturalWidth / image.naturalHeight;
+      image.style.setProperty('--ratio', ratio);
+      image.classList.toggle('wide', ratio > 1.2);
+    };
+    if (image.naturalWidth) fit();
+    else image.addEventListener('load', fit);
+  };
+  const CLOSE = '<button type="button">Close</button>';
   const showWork = (i) => {
     shown = (i + works.length) % works.length;
     const work = works[shown];
-    viewer.innerHTML = `<img src="${escapeHtml(work.file)}" alt="${escapeHtml(work.alt)}"><p>${caption(work)}</p>`;
+    showPicture(
+      work.file,
+      work.alt,
+      caption(work),
+      `<button type="button" data-step="-1">Previous</button>${CLOSE}<button type="button" data-step="1">Next</button>`,
+    );
   };
   find('#works').addEventListener('click', (event) => {
     const button = event.target.closest('[data-work]');
@@ -146,8 +168,13 @@
     showWork(Number(button.dataset.work));
     viewer.showModal();
   });
-  viewer.addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', (event) => {
+    const step = event.target.closest('[data-step]')?.dataset.step;
+    if (step) showWork(shown + Number(step));
+    else viewer.close();
+  });
   viewer.addEventListener('keydown', (event) => {
+    if (shown === null) return;
     if (event.key === 'ArrowRight') showWork(shown + 1);
     if (event.key === 'ArrowLeft') showWork(shown - 1);
   });
@@ -270,8 +297,19 @@
         ${project.art ? `<img class="art" src="${escapeHtml(project.art)}" alt="">` : ''}
       </div></div>
       ${project.poster ? posterImage(project.poster) : ''}
+      ${project.poster ? '<p class="enlarge-poster only-phone"><button type="button" class="btn">Enlarge the poster</button></p>' : ''}
       ${project.text ? `<div class="w text">${paragraphs(project.text)}</div>` : ''}`;
   };
+
+  // On phones, the poster opens at a size that can be read, and scrolls
+  find('#project').addEventListener('click', (event) => {
+    if (!isPhone() || !event.target.closest('.poster, .enlarge-poster button')) return;
+    const { poster } = PROJECTS.find(({ id }) => id === pageName);
+    shown = null;
+    showPicture(poster.small, poster.alt, '', CLOSE);
+    viewer.querySelector('img').classList.add('poster-picture');
+    viewer.showModal();
+  });
 
   const showThought = (thought) => {
     find('#post').innerHTML =
@@ -333,7 +371,11 @@
   };
   // The pinned header's height, for everything that sticks below it
   const header = find('.top');
-  const measureHeader = () => document.documentElement.style.setProperty('--top', header.offsetHeight + 'px');
+  const measureHeader = () => {
+    // On phones, the hour project's header isn't pinned
+    const isPinned = getComputedStyle(header).position === 'sticky';
+    document.documentElement.style.setProperty('--top', (isPinned ? header.offsetHeight : 0) + 'px');
+  };
   new ResizeObserver(measureHeader).observe(header);
 
   // Shows whatever the address names. The other files listen for "pagechange".

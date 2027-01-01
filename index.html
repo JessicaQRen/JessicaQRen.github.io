@@ -37,6 +37,8 @@ sections, the Guestbook's form, the Now pop-up's note, and all the text of "A Ye
     <link rel="stylesheet" href="code/guestbook.css" />
     <link rel="stylesheet" href="code/puzzles.css" />
     <link rel="stylesheet" href="projects/hours/hours.css" />
+    <!-- Phones only, last so that it wins. Mostly Movies has its own, in movies.css. -->
+    <link rel="stylesheet" href="code/phone.css" />
   </head>
   <body>
     <header class="w top">
@@ -501,6 +503,7 @@ sections, the Guestbook's form, the Now pop-up's note, and all the text of "A Ye
 
     <!-- Now pop-up -->
     <dialog id="now-popup" aria-labelledby="now-title">
+      <form class="close-corner only-phone" method="dialog"><button aria-label="Close">×</button></form>
       <h2 id="now-title" tabindex="-1" autofocus>Now</h2>
       <p class="note">
         <span class="meta" data-now-date></span> (a semi-current update, inspired by

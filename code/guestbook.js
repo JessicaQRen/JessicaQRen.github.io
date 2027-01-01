@@ -142,8 +142,13 @@
     );
     button.addEventListener('click', () => {
       viewer.replaceChildren(
-        element('img', { src: entry.image, alt }),
+        element('div', { className: 'picture' }, element('img', { src: entry.image, alt })),
         element('p', {}, element('b', { textContent: entry.name }), `, ${longDate(entry.at)}`),
+        element(
+          'div',
+          { className: 'viewer-buttons only-phone' },
+          element('button', { type: 'button', textContent: 'Close' }),
+        ),
       );
       viewer.showModal();
     });

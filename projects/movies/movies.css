@@ -78,8 +78,10 @@ button {
   cursor: pointer;
   font-weight: 600;
 }
-button:hover {
-  transform: translateY(-1px);
+@media (hover: hover) {
+  button:hover {
+    transform: translateY(-1px);
+  }
 }
 button.go,
 button[aria-pressed='true'] {
@@ -254,10 +256,12 @@ button,
 select {
   border-width: 3px;
 }
-button:hover {
-  background: #fff3d9;
-  color: #3a0508;
-  transform: none;
+@media (hover: hover) {
+  button:hover {
+    background: #fff3d9;
+    color: #3a0508;
+    transform: none;
+  }
 }
 :focus-visible {
   outline: 4px solid #fff3d9;
@@ -307,8 +311,10 @@ input[type='range'] {
   --pan: #fff;
   padding: clamp(20px, 3vw, 34px);
 }
-.fc button:hover:enabled {
-  background: #f2b82a;
+@media (hover: hover) {
+  .fc button:hover:enabled {
+    background: #f2b82a;
+  }
 }
 .fc :focus-visible {
   outline-color: #15296b;
@@ -387,4 +393,39 @@ h2,
 .fc .row button {
   padding-inline: 10px;
   white-space: nowrap;
+}
+
+/* ---------- Phones only ----------
+   The screen stays on top, and the cards slide up from below it and behind it, so they never cover a chart. */
+@media (max-width: 700px), (max-width: 959px) and (pointer: coarse) {
+  .pin {
+    z-index: 3;
+  }
+  .cards {
+    padding-block: 82svh 62svh;
+  }
+  .card {
+    margin-bottom: 52svh;
+    padding: 18px 26px;
+  }
+  .card h2 {
+    font-size: 25px;
+    margin-bottom: 8px;
+  }
+  .card p {
+    line-height: 1.4;
+  }
+  #dc {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #dc button {
+    padding-inline: 4px;
+  }
+  .tk {
+    gap: 10px;
+  }
+  .tk div {
+    min-height: 0;
+    padding-block: 18px;
+  }
 }

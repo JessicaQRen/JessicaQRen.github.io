@@ -102,11 +102,15 @@
   min-height: 32px;
   text-decoration-color: var(--red);
 }
-.contact-links a:hover {
-  background: var(--yellow);
+@media (hover: hover) {
+  .contact-links a:hover {
+    background: var(--yellow);
+  }
 }
-.section-links a:hover {
-  background: var(--yellow);
+@media (hover: hover) {
+  .section-links a:hover {
+    background: var(--yellow);
+  }
 }
 .sheet {
   container-type: inline-size;

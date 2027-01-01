@@ -72,6 +72,10 @@
   color: #fff;
   cursor: zoom-out;
 }
+/* Scrolls on phones (phone.css); elsewhere the picture is laid out as if this box weren't there */
+.viewer .picture {
+  display: contents;
+}
 .viewer img {
   display: block;
   width: 100%;

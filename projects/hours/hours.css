@@ -24,8 +24,10 @@ body.night {
 .night .foot {
   background: #071133;
 }
-.night .foot .contact-links a:hover {
-  color: var(--deep);
+@media (hover: hover) {
+  .night .foot .contact-links a:hover {
+    color: var(--deep);
+  }
 }
 .night .intro h1 {
   margin-bottom: 18px;
@@ -233,9 +235,11 @@ body.night {
   line-height: 1.25;
   padding-inline: 6px;
 }
-.button-set button:hover,
-.activity-buttons button:hover {
-  border-color: var(--yellow);
+@media (hover: hover) {
+  .button-set button:hover,
+  .activity-buttons button:hover {
+    border-color: var(--yellow);
+  }
 }
 .button-set [aria-pressed='true'] {
   background: var(--yellow);

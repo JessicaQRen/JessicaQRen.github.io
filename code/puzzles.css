@@ -59,8 +59,10 @@
   font-size: 13px;
   line-height: 1;
 }
-.tiles button:hover {
-  background: #f6ecd0;
+@media (hover: hover) {
+  .tiles button:hover {
+    background: #f6ecd0;
+  }
 }
 .tiles .ok {
   background: #f0dca0;
@@ -606,8 +608,10 @@
   background: #fff;
   border: var(--rule) solid var(--blue);
 }
-.pad button:hover {
-  background: #f0dca0;
+@media (hover: hover) {
+  .pad button:hover {
+    background: #f0dca0;
+  }
 }
 .clues {
   list-style: none;

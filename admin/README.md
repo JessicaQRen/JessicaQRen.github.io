@@ -34,6 +34,7 @@ You can change most things on the admin page (https://jessicaqren.github.io/admi
 | Mostly movies | | `projects/movies/movies.html` and `movies-data.js` |
 | Puzzles | | `code/puzzles.js` |
 | Colors and fonts | | `code/site.css` |
+| How it looks on phones | | `code/phone.css`, and the end of `projects/movies/movies.css` |
 | Page titles and descriptions in search and link previews | | `content/pages.js` |
 | Tab icon, link preview picture | | `favicon.ico` and `apple-touch-icon.png`, `preview.png` |
 

@@ -59,11 +59,14 @@
   const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const isWide = () => innerWidth >= 960;
+  // The same test as in movies.css. On phones the screen stays on top, and the cards slide up from below it.
+  const isPhone = () => matchMedia('(max-width: 700px), (max-width: 959px) and (pointer: coarse)').matches;
 
-  const onCardScroll = (sel, fn, line = 0.72) => {
+  const onCardScroll = (sel, fn) => {
     const cs = findAll(sel + ' .card');
     let cur = -1;
     const f = () => {
+      const line = isPhone() ? 0.86 : 0.72;
       let k = 0;
       cs.forEach((c, i) => {
         if (c.getBoundingClientRect().top < innerHeight * line) {
@@ -141,9 +144,11 @@
   let hoveredBox = -1;
   const MY_AVERAGE = average(RATED.map((r) => r[2]));
   const shade = (r) => mixColors('#f0c9b8', '#850d14', (r - 0.5) / 4.5);
-  const seats = () => (height > 520 ? 62 : 0);
+  const seats = () => (height > 520 ? (isPhone() ? 34 : 62) : 0);
   const chartArea = () =>
-    isWide() ? [532, 70, width - 54, height - 84 - seats()] : [38, 62, width - 22, height * 0.55];
+    isWide()
+      ? [532, 70, width - 54, height - 84 - seats()]
+      : [38, 62, width - 22, height * (isPhone() ? 0.47 : 0.55)];
 
   // the charts are shown on a screen, with two rows of seats below it
 
@@ -152,6 +157,11 @@
     const l = isWide() ? x0 - 46 : 4;
     const R = isWide() ? width - 18 : width - 4;
     const b = y1 + 54;
+    if (isPhone()) {
+      // Hides the cards that have gone behind the screen
+      pen.fillStyle = '#8e181e';
+      pen.fillRect(0, 0, width, 8);
+    }
     pen.fillStyle = '#4d070b';
     pen.fillRect(l - 4, 8, R - l + 8, b);
     pen.fillStyle = '#fff3d9';
@@ -160,8 +170,8 @@
       return;
     }
     [
-      [height - 52, '#a51f27', 0],
-      [height - 26, '#6b0f14', 0.5],
+      [height - seats() + 10, '#a51f27', 0],
+      [height - seats() / 2 + 5, '#6b0f14', 0.5],
     ].forEach(([y, c, o]) => {
       const w = 54;
       pen.fillStyle = c;

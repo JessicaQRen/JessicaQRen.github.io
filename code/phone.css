@@ -1,0 +1,262 @@
+/* PHONES ONLY. Everything here is for a narrow window or a phone on its side, so nothing in this file can change
+   the site on a computer. Mostly Movies has its own phone styles, at the end of movies.css. */
+
+/* ---------- Touch screens of any size: a way to close what opens ---------- */
+
+@media (max-width: 700px), (pointer: coarse) {
+  /* Now: stays in the corner while the words scroll */
+  #now-popup > .close-corner {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    height: 0;
+    margin: 0;
+  }
+  #now-popup > :not(.close-corner) {
+    margin-right: 44px;
+  }
+  .close-corner button {
+    flex: none;
+    width: 44px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: var(--paper);
+    font-size: 32px;
+    line-height: 1;
+  }
+
+  /* Enlarged pictures: the picture, its caption, then the buttons */
+  .viewer[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .viewer .picture {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .viewer .picture img {
+    flex: none;
+    height: 100%;
+    margin: auto;
+  }
+  .viewer-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .viewer-buttons button {
+    flex: 0 1 130px;
+    min-height: 48px;
+    padding: 0;
+    border: 2px solid #fff;
+    background: var(--deep);
+    color: #fff;
+  }
+}
+/* Held upright, a wide picture is as tall as most of the screen, and scrolls sideways */
+@media (max-width: 700px) and (orientation: portrait) {
+  .viewer .picture .wide {
+    width: min(calc(var(--ratio) * 62vh), 380%);
+    height: auto;
+    margin: auto 0;
+  }
+}
+
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  .viewer .picture .poster-picture {
+    align-self: flex-start; /* Otherwise it is stretched to the height of the screen */
+    width: max(1400px, 100%);
+    height: auto;
+    margin: 0;
+  }
+  .enlarge-poster {
+    display: block;
+    margin: -8px max(16px, 4vw) 40px;
+  }
+
+  /* ---------- Larger targets for a finger ---------- */
+
+  .contact-links a {
+    min-height: 44px;
+  }
+  .contact-links li {
+    min-width: 44px;
+  }
+  .section-links h2 a,
+  .section-links li a {
+    display: block;
+    padding-block: 9px;
+  }
+  .section-links section {
+    padding-block: 2px;
+  }
+  .list > div {
+    padding-block: 5px 14px;
+  }
+  .list h2 a,
+  .up a {
+    display: inline-block;
+    padding-block: 10px;
+  }
+  .list > div:not(:has(.meta, p)) {
+    padding-block: 5px;
+  }
+  .up {
+    margin-bottom: -2px;
+  }
+  .page:has(> .up) {
+    padding-top: 6px;
+  }
+
+  /* ---------- Front page ---------- */
+
+  /* One column on a phone on its side too, where the résumé would otherwise be as small as the window is short */
+  .front {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: max(20px, 4vw);
+  }
+  .front-words {
+    position: static;
+  }
+  .sheet {
+    cursor: auto;
+  }
+  .resume-text {
+    font-size: 16px;
+    padding: 18px 16px;
+  }
+
+  /* ---------- Media Consumed ---------- */
+
+  .covers li {
+    padding-top: 6px;
+    font-size: 13px;
+  }
+  .covers .kind {
+    height: 27px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  /* ---------- Guestbook ---------- */
+
+  #guest-message {
+    height: 92px;
+  }
+
+  /* ---------- PPP: smaller tiles, so that a whole board fits on the screen ---------- */
+
+  .gate .w {
+    min-height: calc(100svh - var(--top, 88px));
+  }
+  .games .page {
+    padding-top: 6px;
+  }
+  .games h1 {
+    margin-bottom: 10px;
+    font-size: clamp(18px, 5.9vw, 30px);
+    line-height: 1.1;
+  }
+  .games .tiles {
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  .tiles button {
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+    gap: 5px;
+    min-height: 46px;
+    padding: 2px 4px;
+    font-size: clamp(12px, 3.35vw, 16px);
+    white-space: nowrap;
+  }
+  .tiles svg {
+    width: 20px;
+    height: 20px;
+  }
+  .play {
+    gap: 22px;
+  }
+  .pad button[data-n]:not([data-n='0']) {
+    font-size: 22px;
+  }
+
+  /* ---------- A Year, Hour by Hour ---------- */
+
+  /* The header scrolls away, and the links to the parts stay. site.js sets --top to 0 to match. */
+  .night .top {
+    position: relative;
+  }
+  /* The text starts right under the squares */
+  #s-story-year {
+    scroll-margin-top: calc(52vh + 46px);
+  }
+  .night .category-list {
+    grid-template-columns: minmax(0, 11em) minmax(0, 1fr);
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .night .category-list > *,
+  .night .category-list dt {
+    padding-block: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .night .category-list dt {
+    padding-right: 8px;
+  }
+  .activity-buttons svg {
+    height: 60px;
+  }
+  /* The hour that was selected comes right after the chart, and the key after both */
+  #s-average-day .shown {
+    display: flex;
+    flex-direction: column;
+  }
+  #s-average-day .key {
+    order: 1;
+  }
+  #s-average-day [data-links] {
+    order: 2;
+  }
+  #s-average-day h3 {
+    margin-top: 22px;
+  }
+  .day-chart {
+    touch-action: pan-y;
+  }
+  #day-periods button,
+  #day-types button {
+    font-size: clamp(12px, 3.5vw, 15px);
+  }
+}
+
+/* The narrowest phones */
+@media (max-width: 360px) {
+  .section-links section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .section-links li a {
+    padding-block: 7px;
+  }
+}
+
+/* A phone on its side: a shorter header, and boards that fit the screen */
+@media (max-height: 500px) and (pointer: coarse) {
+  .top {
+    padding-block: 2px;
+  }
+  #frame {
+    min-height: 0;
+  }
+  .play > :first-child {
+    max-width: max(300px, calc(100svh - var(--top, 48px) - 16px));
+  }
+}

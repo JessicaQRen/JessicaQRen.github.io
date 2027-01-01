@@ -263,6 +263,22 @@
       }
     }
   };
+  // On a touch screen, slide across the chart to go through the hours
+  let slideFrom = null;
+  find('#day-chart').onpointerdown = (e) => (slideFrom = e.pointerType === 'touch' ? e.clientX : null);
+  find('#day-chart').onpointerup = find('#day-chart').onpointercancel = () => (slideFrom = null);
+  find('#day-chart').onpointermove = (e) => {
+    const chart = e.currentTarget;
+    if (slideFrom === null || (!chart.hasPointerCapture(e.pointerId) && Math.abs(e.clientX - slideFrom) < 8))
+      return;
+    chart.setPointerCapture(e.pointerId); // The bars are redrawn, so the chart has to keep the finger
+    const { left, width } = chart.getBoundingClientRect();
+    const hour = Math.max(0, Math.min(23, Math.floor(((e.clientX - left) / width) * 24)));
+    if (hour !== openHour) {
+      openHour = hour;
+      drawAverageDay();
+    }
+  };
   find('#day-chart').onkeydown = (e) => {
     const k = {
       ArrowLeft: -1,
@@ -651,7 +667,9 @@
     }
     let k = null;
     PART_LINKS.forEach((a) => {
-      if (document.getElementById('s-' + a.hash.slice(1)).getBoundingClientRect().top < innerHeight * 0.35) {
+      const part = document.getElementById('s-' + a.hash.slice(1));
+      // On phones, the squares are above the text of "The year," so that part starts with them
+      if ((part.closest('#year-squares') || part).getBoundingClientRect().top < innerHeight * 0.35) {
         k = a;
       }
     });
