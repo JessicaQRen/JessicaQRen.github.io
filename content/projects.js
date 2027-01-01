@@ -28,7 +28,7 @@ const PROJECTS = [
     section: 'projects',
     title: 'A Year, Hour by Hour',
     date: 'Jan 2027',
-    line: 'I logged what I did every hour of 2026, from high school to college: 8,687 hours across ten categories.',
+    line: 'I logged what I did every hour of 2026, from high school to college: 8,760 hours across ten categories.',
   },
   {
     id: 'mostly-movies',

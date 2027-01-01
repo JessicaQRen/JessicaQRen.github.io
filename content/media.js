@@ -2,7 +2,7 @@
 // The pictures are listed in covers.js.
 
 // The last day the list covers, for the sentence at the top of the page
-const MEDIA_THROUGH = 'December 28, 2026';
+const MEDIA_THROUGH = 'December 31, 2026';
 
 // Newest month first. Start a month with "# ", then one line each for Books, Films, and TV, with "; " between titles.
 // After a title, (again) means reconsumed and (unfinished) means unfinished.
@@ -10,8 +10,8 @@ const MEDIA_THROUGH = 'December 28, 2026';
 const MEDIA = `
 # December 2026
 Books: American Kingpin; City Limits
-Films: Boyhood; X-Men Origins: Wolverine; X-Men: First Class; Silver Linings Playbook; Easy A (again); Club Kid
-TV: Cyberpunk: Edgerunners S2; VisionQuest; The Simpsons S37; Minimum Wage
+Films: Boyhood; X-Men Origins: Wolverine; X-Men: First Class; Silver Linings Playbook; Easy A (again); Club Kid; Love Actually
+TV: Cyberpunk: Edgerunners S2; VisionQuest; The Simpsons S37; Minimum Wage; The Body
 
 # November 2026
 Films: Lorne; The One About Matthew Perry; The Social Reckoning; One Night Only; Toy Story 5; How to Lose a Guy in 10 Days; Hot Summer Nights; Beautiful Boy; Tony; Treasure Planet; Project Hail Mary; Mr. Monk’s Last Case: A Monk Movie; Superman; Being Heumann
@@ -48,7 +48,7 @@ Films: Now You See Me: Now You Don't; Hairspray; The Godfather; Wicked: For Good
 TV: Malcolm in the Middle S1; Malcolm in the Middle S2
 
 # March 2026
-Books: Noise: A Flaw in Human Judgment (unfinished); Bowling Alone; The Kingdom of Prep; Harry Potter and the Order of the Phoenix (again)
+Books: Noise: A Flaw in Human Judgment; Bowling Alone; The Kingdom of Prep; Harry Potter and the Order of the Phoenix (again)
 Films: Veronica Mars (movie); The Fantastic Four: First Steps; Gnomeo & Juliet (again); Sherlock Gnomes (again); Matilda (again); The Proposal; Thunderbolts*; An American Tail
 TV: Young Sherlock; Hannahversary; Hannah Montana S1; Shameless S1; Shameless S2
 
@@ -69,5 +69,5 @@ const RECOMMENDED = `
 Beautiful Boy; Cunk on Cinema; The Perks of Being a Wallflower; Inside; The Great Beanie Baby Bubble;
 Cunk on Earth; Bad Blood; The Drama; The Greatest Showman; Spider-Man 2; Flash Boys; Obsession;
 Young Sherlock; Matilda; Bowling Alone; Cunk on Life; The Holdovers; Easy A; Club Kid; Tony;
-You Can See Everything; Nimrods; Project Hail Mary; The Social Network; Spider-Man: Brand New Day
+You Can See Everything; Nimrods; Project Hail Mary; The Social Network; Spider-Man: Brand New Day; The Body
 `;

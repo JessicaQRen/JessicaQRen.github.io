@@ -119,4 +119,4 @@ On the admin page, open **Updates**, turn on Letterboxd, and choose **Run now**.
 - Every save is checked first. If a check fails, the site stays as it was.
 - GitHub pauses the daily update after 60 days without a change to the repository. **Updates** shows a button to turn it back on.
 - For your own address, use **Settings > Pages > Custom domain**. The admin page moves with it: set it up on each device again, and add the new address as a redirect URI in Spotify.
-- The log in `projects/hours/hours-data.js` ends on December 28, 2026. When you add the last three days, these also change: `HOURS`, `NOTE_LENGTHS`, `LINKS`, `WORDS` and `COMMON` there, the totals written into the hour project in `index.html` (8,687 hours, 362 days, 327 days) and `content/projects.js`, and "stops at December 28" in `projects/hours/hours.js`.
+- The log in `projects/hours/hours-data.js` is complete: 8,760 hours, January 1 to December 31, 2026. If you correct an hour, `NOTE_LENGTHS`, `LINKS`, `WORDS`, and `COMMON` there and the figures written into the hour project in `index.html` may change too.

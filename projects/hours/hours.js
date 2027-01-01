@@ -131,9 +131,6 @@
 
   const sentenceFor = (d, h) => {
     const c = categoryAt(d, h);
-    if (c < 0) {
-      return null;
-    }
     const [k, n] = blockAround(d, h);
     return `I was ${DOING[c]}${n > 1 ? `, hour ${k} of ${n}` : ', for one hour'}.`;
   };
@@ -144,17 +141,14 @@
     const t = newYorkNow();
     const pre = t.y < 2027;
     const h = t.h;
-    const d = pre ? 0 : Math.min(t.d, DAY_COUNT - 1);
-    const same = !pre && d === t.d;
+    const d = pre ? 0 : t.d;
     find('#year-ago-when').textContent =
-      `${same ? yearsAgoLabel(t.y) + ', ' : ''}${dateLabel(d, 1)}, 2026, ${hourLabel(h)}`;
-    find('#year-ago-what').textContent = sentenceFor(d, h) || 'This hour is blank. The clocks moved forward.';
+      `${pre ? '' : yearsAgoLabel(t.y) + ', '}${dateLabel(d, 1)}, 2026, ${hourLabel(h)}`;
+    find('#year-ago-what').textContent = sentenceFor(d, h);
     find('#year-ago-most').textContent = mostCommonAt(h);
     find('#year-ago-note').textContent = pre
       ? `From January 1, 2027, this shows the current hour, one year earlier. That is ${t.left} ${t.left === 1 ? 'day' : 'days'} away. Until then it shows January 1, 2026.`
-      : same
-        ? 'This changes at the top of every hour, New York time.'
-        : 'The log on this site stops at December 28, so this shows that hour on that day.';
+      : 'This changes at the top of every hour, New York time.';
   };
 
   let timer;
@@ -294,14 +288,17 @@
   });
   const TRAVEL_STARTS = 191;
 
+  // 365 days are 52 weeks and a day, so the last week has eight days, December 24 to 31
+  const WEEK_COUNT = Math.floor(DAY_COUNT / 7);
+
   // travel / eating has its own category from July 11
   const WEEKLY_AVERAGES = NAMES.map((_, c) =>
     Array.from(
       {
-        length: Math.ceil(DAY_COUNT / 7),
+        length: WEEK_COUNT,
       },
       (_, w) => {
-        const x = DAILY_HOURS.slice(w * 7, w * 7 + 7);
+        const x = DAILY_HOURS.slice(w * 7, w === WEEK_COUNT - 1 ? DAY_COUNT : w * 7 + 7);
         return x.reduce((s, t) => s + t[c], 0) / x.length;
       },
     ),
