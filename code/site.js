@@ -254,6 +254,19 @@
     months += `<div class="month"><h2>${escapeHtml(name)}</h2><ul class="covers">${items}</ul></div>`;
   }
   find('#months').innerHTML = months;
+  // On phones, a button for each month. The year is added once the list covers more than one.
+  const monthNames = findAll('#months h2').map((h2) => h2.textContent.split(' '));
+  const years = new Set(monthNames.map(([, year]) => year));
+  find('#month-links').innerHTML = monthNames
+    .map(([month, year], i) => {
+      const label = month.slice(0, 3) + (years.size > 1 ? ` ’${year.slice(2)}` : '');
+      return `<button type="button" data-month="${i}" aria-label="${month} ${year}">${label}</button>`;
+    })
+    .join('');
+  find('#month-links').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-month]');
+    if (button) findAll('#months .month')[button.dataset.month].scrollIntoView();
+  });
   // Every item is as tall as the one with the longest title, so all rows match
   const fitItems = () => {
     const heights = findAll('.covers .item').map(

@@ -247,10 +247,15 @@
     drawAverageDay();
   };
 
+  // On phones, scrolls just enough to show what is in the hour
+  const showHourText = () => {
+    if (innerWidth <= 700) find('#day-heading').scrollIntoView({ block: 'nearest' });
+  };
   const selectHour = (h) => {
     openHour = h;
     drawAverageDay();
-    find(`#day-chart [data-h="${h}"]`).focus();
+    find(`#day-chart [data-h="${h}"]`).focus({ preventScroll: true });
+    showHourText();
   };
   find('#day-chart').onclick = (e) => {
     const b = e.target.closest('button');
@@ -266,7 +271,10 @@
   // On a touch screen, slide across the chart to go through the hours
   let slideFrom = null;
   find('#day-chart').onpointerdown = (e) => (slideFrom = e.pointerType === 'touch' ? e.clientX : null);
-  find('#day-chart').onpointerup = find('#day-chart').onpointercancel = () => (slideFrom = null);
+  find('#day-chart').onpointerup = find('#day-chart').onpointercancel = (e) => {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) showHourText();
+    slideFrom = null;
+  };
   find('#day-chart').onpointermove = (e) => {
     const chart = e.currentTarget;
     if (slideFrom === null || (!chart.hasPointerCapture(e.pointerId) && Math.abs(e.clientX - slideFrom) < 8))
@@ -579,7 +587,12 @@
     if (b) {
       pairWith = +b.dataset.k;
       drawPairs();
-      find(`#pair-buttons [data-k="${pairWith}"]`).focus();
+      find(`#pair-buttons [data-k="${pairWith}"]`).focus({ preventScroll: true });
+      // On phones, bring the bars that changed onto the screen, with the buttons still above them
+      if (innerWidth <= 700 && find('#pair-bars').getBoundingClientRect().bottom > innerHeight)
+        find('#pair-buttons').scrollIntoView({
+          behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth',
+        });
     }
   };
   drawPairs();
