@@ -69,5 +69,5 @@ const RECOMMENDED = `
 Beautiful Boy; Cunk on Cinema; The Perks of Being a Wallflower; Inside; The Great Beanie Baby Bubble;
 Cunk on Earth; Bad Blood; The Drama; The Greatest Showman; Spider-Man 2; Flash Boys; Obsession;
 Young Sherlock; Matilda; Bowling Alone; Cunk on Life; The Holdovers; Easy A; Club Kid; Tony;
-You Can See Everything; Nimrods; Project Hail Mary; The Social Network
+You Can See Everything; Nimrods; Project Hail Mary; The Social Network; Spider-Man: Brand New Day
 `;
