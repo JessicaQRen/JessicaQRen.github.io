@@ -237,6 +237,13 @@
   }
 }
 
+/* The sections always take the header's second line, so the Now button never covers them */
+@media (max-width: 560px) {
+  .top nav {
+    flex-basis: 100%;
+  }
+}
+
 /* The narrowest phones */
 @media (max-width: 360px) {
   .section-links section {
