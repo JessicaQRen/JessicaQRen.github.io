@@ -8,6 +8,9 @@ const MEDIA_THROUGH = 'December 31, 2026';
 // After a title, (again) means reconsumed and (unfinished) means unfinished.
 // Give each season of a show its own title, such as Shameless S2.
 const MEDIA = `
+# January 2027
+TV: The Queen's Gambit
+
 # December 2026
 Books: American Kingpin; City Limits
 Films: Boyhood; X-Men Origins: Wolverine; X-Men: First Class; Silver Linings Playbook; Easy A (again); Club Kid; Love Actually
@@ -69,5 +72,6 @@ const RECOMMENDED = `
 Beautiful Boy; Cunk on Cinema; The Perks of Being a Wallflower; Inside; The Great Beanie Baby Bubble;
 Cunk on Earth; Bad Blood; The Drama; The Greatest Showman; Spider-Man 2; Flash Boys; Obsession;
 Young Sherlock; Matilda; Bowling Alone; Cunk on Life; The Holdovers; Easy A; Club Kid; Tony;
-You Can See Everything; Nimrods; Project Hail Mary; The Social Network; Spider-Man: Brand New Day; The Body
+You Can See Everything; Nimrods; Project Hail Mary; The Social Network; Spider-Man: Brand New Day;
+The Body; The Queen's Gambit
 `;

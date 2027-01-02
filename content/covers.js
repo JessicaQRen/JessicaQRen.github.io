@@ -156,4 +156,5 @@ const COVERS = {
   'Matlock S2': 'covers/matlock-s2.jpg',
   'The Great British Bake Off S17': 'covers/the-great-british-bake-off-s17.jpg',
   'Shameless S2': 'covers/shameless-s2.jpg',
+  'The Queen\'s Gambit': 'covers/the-queens-gambit.jpg',
 };
